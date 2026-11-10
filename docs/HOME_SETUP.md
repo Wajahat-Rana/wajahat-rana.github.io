@@ -1,76 +1,169 @@
-# Going live from your home laptop
+# Working on the website from another computer
 
-A checklist for moving this project to another computer and putting the site online.
-Expect about 30–40 minutes the first time.
+This guide explains how to work on the site from an office computer or another
+computer, publish games, and update the live website.
 
 > **Using GitHub Copilot?** Use [GO_LIVE_WITH_COPILOT.md](GO_LIVE_WITH_COPILOT.md) instead. It's the same process written so Copilot's Agent mode can run the commands for you.
 
-## 1. Install the tools (skip any you already have)
+## 1. Install the tools
+
+Install these on the other computer:
+
 - **Node.js** 22 or newer (LTS): https://nodejs.org
-- **Git**: https://git-scm.com (macOS: run `git --version` in Terminal and accept the install prompt)
-- **VS Code**: https://code.visualstudio.com (optionally with the Claude Code extension)
+- **Git**: https://git-scm.com
+- **VS Code**: https://code.visualstudio.com
 
-## 2. Unpack and preview the project
-1. Unzip `Portfolio-Website.zip` somewhere convenient, e.g. `Documents/Portfolio-Website`.
-2. Open that folder in VS Code (**File → Open Folder…**).
-3. Open a terminal (**Terminal → New Terminal**) and run:
-   ```bash
-   npm install
-   cp .dev.vars.example .dev.vars      # Windows: copy .dev.vars.example .dev.vars
-   ```
-4. Open `.dev.vars` and set `ADMIN_PASSWORD` to a long passphrase (16+ characters).
-5. Start the preview with `npm run dev`, then open http://localhost:4321.
+Configure Git once:
 
-## 3. Push the code to GitHub
-The project already points at `https://github.com/Wajahat-Rana/Portfolio-Website`.
-```bash
-git push -u origin main
+```powershell
+git config --global user.name "Your Name"
+git config --global user.email "your-github-email@example.com"
 ```
-Sign in as **Wajahat-Rana** when VS Code or the browser asks.
 
-## 4. Put it on Cloudflare
-1. In https://dash.cloudflare.com, open **R2 Object Storage** and enable it. It asks for a card, but the free 10 GB isn't charged.
-2. In the VS Code terminal:
-   ```bash
-   npx wrangler login                          # click "Allow" in the browser
-   npx wrangler r2 bucket create studio-files  # private storage for builds, APKs and backups
-   npm run deploy                              # builds and uploads the site
-   npx wrangler secret put ADMIN_PASSWORD      # the password for /admin/files on the live site
-   ```
-3. `npm run deploy` prints your live address, something like `https://neonforge.<your-name>.workers.dev`. Open it.
+Use the email associated with your GitHub account.
 
-## 5. Auto-deploy on every change (recommended)
-1. Cloudflare dashboard → **Workers & Pages** → **neonforge** → **Settings → Builds → Connect** → choose `Wajahat-Rana/Portfolio-Website`.
-2. Settings:
-   - Build command: `npm run build`
-   - Deploy command: `npx wrangler deploy`
-   - Build variable: `SITE_URL` = your live address from step 4 (e.g. `https://neonforge.yourname.workers.dev`)
-3. Save, then **Retry/trigger a build** once so `SITE_URL` takes effect.
+## 2. Clone and set up the repository
 
-From now on, every save in the CMS or every `git push` redeploys the site automatically.
+You need to clone the repository only if you want to edit website code or run
+the site locally. You do not need a clone just to upload a game through the
+browser CMS.
 
-## 6. Sign in to the content editor (CMS)
+```powershell
+git clone https://github.com/Wajahat-Rana/Portfolio-Website.git
+cd Portfolio-Website
+npm install
+```
+
+For local development only, create `.dev.vars`:
+
+```powershell
+Copy-Item .dev.vars.example .dev.vars
+```
+
+Open `.dev.vars` and set `ADMIN_PASSWORD` to a private passphrase of at least
+16 characters. Never commit or share this file.
+
+## 3. Preview the site locally
+
+```powershell
+npm run dev
+```
+
+Open http://localhost:4321. Stop the server with **Ctrl+C**.
+
+Before pushing website code, run:
+
+```powershell
+npm run check
+npm run build
+```
+
+`npm run check` must report 0 errors and the build must print
+`[build] Complete!`.
+
+## 4. Update website code and publish it
+
+Always get the latest changes before editing:
+
+```powershell
+git pull --rebase origin main
+```
+
+Edit components, pages, or styles in VS Code. Then check, commit, and push:
+
+```powershell
+npm run check
+npm run build
+git add -A
+git commit -m "Describe the website update"
+git pull --rebase origin main
+git push origin main
+```
+
+Never use `git push --force`. If the rebase reports conflicts, resolve them
+before pushing.
+
+Cloudflare Workers Builds should automatically build and deploy every commit
+on `main`. Check **Cloudflare Dashboard → Workers & Pages → portfolio →
+Builds**. If no build starts after about five minutes, trigger or retry the
+build there.
+
+Live site: https://portfolio.wajahatsaleem59.workers.dev
+
+For a manual deployment from a cloned computer, first run `npx wrangler login`
+and then:
+
+```powershell
+$env:SITE_URL = "https://portfolio.wajahatsaleem59.workers.dev"
+npm run deploy
+```
+
+## 5. Upload a game
+
+Game files are uploaded in the browser; cloning is not required.
+
+Open https://portfolio.wajahatsaleem59.workers.dev/admin/files and sign in with
+the production `ADMIN_PASSWORD`.
+
+### WebGL build
+
+1. In Unity, build WebGL with Brotli compression and Decompression Fallback off.
+2. Select the complete Unity output folder containing `index.html`, `Build/`,
+   and `TemplateData/`.
+3. Enter the game slug, such as `ludo`.
+4. Upload the folder under **Upload WebGL build**.
+
+### Android APK
+
+1. Use a signed `.apk` file, not an `.aab`.
+2. Enter the same game slug and a version such as `1.0.0`.
+3. Upload under **Upload Android APK**.
+4. Copy the displayed APK file path and size.
+
+### Hover video or other media
+
+Upload a muted MP4 under **Upload media**, then copy its media path. Short
+5–10 second clips under about 5 MB work best for hover previews.
+
+## 6. Add the game to the live site
+
+Open https://portfolio.wajahatsaleem59.workers.dev/admin/ and sign in with a
+GitHub fine-grained token that has **Contents: Read and write** access to
+`Wajahat-Rana/Portfolio-Website`.
+
+Create or edit the game and:
+
+- use the same slug as the upload
+- enable **Has a WebGL build**
+- paste the APK file path, version, and size
+- paste the `/m/...` path into **Hover clip** when applicable
+- select the cover, poster, icon, and screenshots
+- turn **Hidden (draft)** off
+- save
+
+The CMS commits to GitHub. Cloudflare should deploy the commit automatically,
+usually within 1–3 minutes. Check the `portfolio` Worker’s **Builds** page if
+it is not live after five minutes.
+
+For a slug of `ludo`, test:
+
+```text
+Game page: https://portfolio.wajahatsaleem59.workers.dev/games/ludo
+WebGL:     https://portfolio.wajahatsaleem59.workers.dev/play/ludo
+APK:       https://portfolio.wajahatsaleem59.workers.dev/dl/ludo/<file-name>.apk
+```
+
+If the page is not updated, hard-refresh with **Ctrl+F5** after confirming the
+Cloudflare build succeeded.
+
+## 7. Sign in to the content editor (CMS)
 1. Create a GitHub **fine-grained token** at https://github.com/settings/personal-access-tokens/new:
    - Repository access: only **Portfolio-Website**
    - Permissions → **Contents: Read and write**
 2. Open `https://<your-site>/admin/`, choose **Sign In Using Access Token** and paste the token.
 
-## 7. Add your games
-For each game:
-1. **Big files** → `https://<your-site>/admin/files` (sign in with `ADMIN_PASSWORD`):
-   - WebGL build folder → *Upload WebGL build*
-   - APK → *Upload Android APK* (copy the file path and size it shows)
-   - Gameplay clips → *Upload media* (copy the `/m/...` URL)
-     - Short muted MP4 (5–10 s, under ~5 MB) → the game's **Hover clip**
-     - Wide 16:9 loop (under ~15 MB) → the game's **Hero video**
-2. **Game page** → `/admin/` → **Games → New**:
-   - Title, tagline, description, genres, platforms
-   - Cover (16:9), Poster (portrait 4:5), App icon (square), Screenshots
-   - Tick **Has a WebGL build** and/or paste the **APK file** path
-   - Make sure **Hidden (draft)** is **off**, then **Save**
-3. When your real games are in, delete the three sample games ("Project Aurora", "Pocket Orbit", "Hollow Signal"). They're hidden on the live site but still show in local previews.
-
-Also set your real studio name, email and social links under **Studio settings** in the CMS.
+Also set your studio name, email, and social links under **Studio settings** in
+the CMS. Delete any remaining sample games when your real games are ready.
 
 ## Unity build tips
 See [UNITY.md](UNITY.md). In short: WebGL **Brotli** compression with **Decompression Fallback off**, and a signed release **APK** (not `.aab`).
