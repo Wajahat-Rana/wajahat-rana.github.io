@@ -14,7 +14,7 @@ featured: true
 order: 0
 accent: ''
 cover: cover-landscape-1920x1080.png
-poster: cover-portrait-1080x1920.png
+poster: cover-portrait-800x1200.png
 icon: icon-1024x1024.png
 logo: ludo-logo-transparent-1600x900.png
 screenshots:
