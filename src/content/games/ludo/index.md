@@ -28,6 +28,16 @@ screenshots:
   - 08-shop-boards.png
   - 09-shop-tokens.png
   - 10-missions.png
+  - 01-gameplay-fantasy-castle.png
+  - 02-gameplay-beach-capture.png
+  - 03-gameplay-winter-land-home.png
+  - 04-gameplay-candy-land-six.png
+  - 05-gameplay-winter-land-capture.png
+  - 06-gameplay-space.png
+  - 07-main-menu-1.png
+  - 08-shop-boards-1.png
+  - 09-shop-tokens-1.png
+  - 10-missions-1.png
 trailerYouTubeId: ''
 heroVideo: ludo/ludo-gameplay-landscape-1920x1080.mp4
 hoverClip: ludo/ludo-gameplay-landscape-1920x1080.mp4
