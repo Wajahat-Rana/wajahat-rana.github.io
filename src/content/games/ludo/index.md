@@ -4,6 +4,7 @@ tagline: The Ultimate Ludo Experience.
 status: released
 platforms:
   - web
+  - android
 genres:
   - Board Game
 releaseDate: 2026-11-10
@@ -28,14 +29,14 @@ screenshots:
   - 09-shop-tokens.png
   - 10-missions.png
 trailerYouTubeId: ''
-heroVideo: ''
-hoverClip: ''
-webgl: false
+heroVideo: ludo/ludo-gameplay-landscape-1920x1080.mp4
+hoverClip: ludo/ludo-gameplay-landscape-1920x1080.mp4
+webgl: true
 webglOrientation: landscape
-controls: ''
-apkFile: ''
-apkVersion: ''
-apkSizeMB: null
+controls: Use your mouse to roll the dice, select tokens, and make your moves on desktop. On mobile devices, simply tap the dice to roll and tap your desired token to move. Navigate menus and interact with the game using clicks or taps.
+apkFile: ludo/ludo-v1.0.0.apk
+apkVersion: 1.0.0
+apkSizeMB: 29
 minAndroid: ''
 changelog: ''
 links: null
