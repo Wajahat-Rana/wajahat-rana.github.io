@@ -1,0 +1,91 @@
+---
+/** Contact form (Web3Forms). Falls back to an email button when no access key is configured. */
+import studio from '../data/studio.json';
+import Icon from './Icon.astro';
+import { getGames } from '../lib/games';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const games = await getGames();
+const hasForm = Boolean(studio.web3formsKey);
+---
+
+{
+  hasForm ? (
+    <form class="contact-form space-y-4" novalidate>
+      <input type="hidden" name="access_key" value={studio.web3formsKey} />
+      <input type="hidden" name="subject" value={`New message from the ${studio.name} website`} />
+      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="sr-only">Name</span>
+          <input class="field" name="name" placeholder="Name" required autocomplete="name" />
+        </label>
+        <label class="block">
+          <span class="sr-only">Email</span>
+          <input class="field" type="email" name="email" placeholder="Email" required autocomplete="email" />
+        </label>
+      </div>
+      {!compact && (
+        <label class="block">
+          <span class="sr-only">Topic</span>
+          <select class="field" name="topic">
+            <option>General</option>
+            <option>Bug report</option>
+            <option>Press / media</option>
+            <option>Business / collaboration</option>
+            {games.map((g) => (
+              <option>Feedback: {g.data.title}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label class="block">
+        <span class="sr-only">Message</span>
+        <textarea class:list={['field', compact ? 'min-h-28' : 'min-h-40']} name="message" placeholder="Your message" required />
+      </label>
+      <button type="submit" class="btn btn-primary btn-lg">Send message</button>
+      <p class="form-status text-sm" role="status" aria-live="polite" />
+    </form>
+  ) : (
+    <div class="flex flex-col items-start gap-4">
+      <a href={`mailto:${studio.email}`} class="btn btn-primary btn-lg">
+        <Icon name="mail" size={18} /> Email us
+      </a>
+      <p class="text-sm text-muted">{studio.email}</p>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.contact-form').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.form-status')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      btn.disabled = true;
+      status.textContent = 'Sending…';
+      status.className = 'form-status text-sm text-muted';
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const data: { success?: boolean; message?: string } = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Failed');
+        form.reset();
+        status.textContent = 'Thanks! Your message is on its way.';
+        status.className = 'form-status text-sm font-semibold text-ok';
+      } catch {
+        status.textContent = 'Something went wrong. Please email us directly instead.';
+        status.className = 'form-status text-sm font-semibold text-hot';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+</script>

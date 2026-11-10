@@ -1,0 +1,168 @@
+# Sveltia CMS configuration — https://sveltiacms.app/en/docs
+# Content lives in this Git repo. Saving in the CMS commits to GitHub,
+# and Cloudflare rebuilds the site automatically.
+
+backend:
+  name: github
+  repo: Wajahat-Rana/Portfolio-Website
+  branch: main
+
+logo_url: /favicon.svg
+
+# Site-wide uploads (studio settings). Game / devlog images are stored next to each entry.
+media_folder: /public/uploads
+public_folder: /uploads
+
+collections:
+  # ------------------------------------------------------------------ GAMES
+  - name: games
+    label: Games
+    label_singular: Game
+    icon: sports_esports
+    folder: /src/content/games
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}} — {{status}}'
+    sortable_fields: [order, title, releaseDate]
+    thumbnail: cover
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: tagline, label: Tagline, widget: string, hint: 'One punchy sentence shown on cards.' }
+      - name: status
+        label: Status
+        widget: select
+        default: released
+        options:
+          - { label: Released, value: released }
+          - { label: Early Access, value: early-access }
+          - { label: In Development, value: in-development }
+          - { label: Prototype, value: prototype }
+          - { label: Game Jam, value: game-jam }
+      - name: platforms
+        label: Platforms
+        widget: select
+        multiple: true
+        options:
+          - { label: Web (WebGL), value: web }
+          - { label: Android, value: android }
+          - { label: iOS, value: ios }
+          - { label: Windows, value: windows }
+          - { label: macOS, value: mac }
+          - { label: Linux, value: linux }
+      - { name: genres, label: Genres, widget: list, hint: 'e.g. Racing, Puzzle, Arcade' }
+      - { name: releaseDate, label: Release date, widget: datetime, time_format: false, format: 'YYYY-MM-DD', required: false }
+      - { name: engine, label: Engine, widget: string, default: Unity }
+      - { name: draft, label: Hidden (draft), widget: boolean, default: false, hint: 'Hidden games are not shown on the live site. Turn this off to publish.' }
+      - { name: featured, label: Featured on home page, widget: boolean, default: false }
+      - { name: order, label: Sort order, widget: number, default: 100, value_type: int, hint: 'Lower numbers appear first.' }
+      - { name: accent, label: Accent colour, widget: color, required: false, hint: 'Glow colour on the game page.' }
+
+      - { name: cover, label: 'Cover image (16:9)', widget: image }
+      - { name: poster, label: 'Poster (portrait 4:5, optional)', widget: image, required: false, hint: 'Shown on game cards. Falls back to the cover.' }
+      - { name: icon, label: 'App icon (square, optional)', widget: image, required: false, hint: 'Shown in the home page icon row. Falls back to the cover.' }
+      - { name: logo, label: 'Logo (transparent PNG, optional)', widget: image, required: false }
+      - { name: screenshots, label: Screenshots, widget: image, multiple: true, required: false }
+      - { name: trailerYouTubeId, label: YouTube trailer ID, widget: string, required: false, hint: 'The part after watch?v= in the URL.' }
+      - { name: heroVideo, label: Hero video URL (wide loop), widget: string, required: false, hint: 'Optional muted 16:9 loop for the home page slideshow. Upload in /admin/files → Media.' }
+      - { name: hoverClip, label: Hover clip URL, widget: string, required: false, hint: 'Upload an MP4 in /admin/files → Media, then paste the /m/... URL.' }
+
+      - { name: webgl, label: Has a WebGL build, widget: boolean, default: false, hint: 'Upload the build in /admin/files first.' }
+      - name: webglOrientation
+        label: WebGL orientation
+        widget: select
+        default: landscape
+        options: [landscape, portrait]
+      - { name: controls, label: Controls, widget: string, required: false, hint: 'e.g. WASD to move · Space to jump' }
+
+      - { name: apkFile, label: APK file, widget: string, required: false, hint: 'Shown after uploading in /admin/files, e.g. my-game/my-game-v1.0.0.apk' }
+      - { name: apkVersion, label: APK version, widget: string, required: false }
+      - { name: apkSizeMB, label: APK size (MB), widget: number, value_type: int, required: false }
+      - { name: minAndroid, label: Minimum Android version, widget: string, required: false }
+      - { name: changelog, label: Changelog, widget: text, required: false }
+
+      - name: links
+        label: Links
+        widget: object
+        collapsed: true
+        required: false
+        fields:
+          - { name: playStore, label: Google Play URL, widget: string, required: false }
+          - { name: appStore, label: App Store URL, widget: string, required: false }
+          - { name: itch, label: itch.io URL, widget: string, required: false }
+          - { name: steam, label: Steam URL, widget: string, required: false }
+          - { name: github, label: GitHub URL, widget: string, required: false }
+
+      - { name: body, label: Description, widget: markdown }
+
+  # ------------------------------------------------------------------ DEVLOG
+  - name: devlog
+    label: Devlog
+    label_singular: Post
+    icon: edit_note
+    folder: /src/content/devlog
+    media_folder: ''
+    public_folder: ''
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}} ({{date}})'
+    sortable_fields: [date, title]
+    thumbnail: cover
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, time_format: false, format: 'YYYY-MM-DD' }
+      - { name: excerpt, label: Excerpt, widget: text }
+      - { name: cover, label: Cover image, widget: image, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - name: game
+        label: Related game
+        widget: relation
+        collection: games
+        value_field: '{{slug}}'
+        search_fields: [title]
+        display_fields: [title]
+        required: false
+      - { name: draft, label: Draft, widget: boolean, default: false }
+      - { name: body, label: Body, widget: markdown }
+
+  # ------------------------------------------------------------------ SETTINGS
+  - name: settings
+    label: Studio settings
+    icon: settings
+    files:
+      - name: studio
+        label: Studio profile
+        file: /src/data/studio.json
+        format: json
+        fields:
+          - { name: name, label: Studio name, widget: string }
+          - { name: suffix, label: Name suffix, widget: string, required: false, hint: 'Shown after the name, e.g. "Games" or "Studio".' }
+          - { name: tagline, label: Tagline, widget: string }
+          - { name: heroTitle, label: Home headline, widget: string, hint: 'Main headline for search engines and the About page.' }
+          - { name: heroSubtitle, label: Home sub-headline, widget: text }
+          - { name: description, label: SEO description, widget: text }
+          - { name: about, label: About text, widget: text, hint: 'Separate paragraphs with a blank line.' }
+          - { name: founded, label: Year founded, widget: string }
+          - { name: location, label: Location, widget: string }
+          - { name: email, label: Contact email, widget: string }
+          - { name: heroVideo, label: Home background video URL, widget: string, required: false, hint: 'Optional muted loop, e.g. /m/studio/reel.mp4' }
+          - { name: web3formsKey, label: Web3Forms access key, widget: string, required: false, hint: 'Free key from web3forms.com enables the contact form.' }
+          - { name: cfAnalyticsToken, label: Cloudflare Web Analytics token, widget: string, required: false }
+          - { name: tools, label: Tools & tech, widget: list }
+          - name: socials
+            label: Social links
+            widget: object
+            fields:
+              - { name: github, label: GitHub, widget: string, required: false }
+              - { name: itch, label: itch.io, widget: string, required: false }
+              - { name: youtube, label: YouTube, widget: string, required: false }
+              - { name: x, label: X / Twitter, widget: string, required: false }
+              - { name: linkedin, label: LinkedIn, widget: string, required: false }
+              - { name: discord, label: Discord invite, widget: string, required: false }
+              - { name: playStore, label: Google Play developer page, widget: string, required: false }

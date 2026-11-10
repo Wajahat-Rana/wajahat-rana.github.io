@@ -1,0 +1,88 @@
+---
+/** Colourful band with the studio mission and bubbly count-up stats. */
+import studio from '../data/studio.json';
+import Wave from './Wave.astro';
+import Floaties from './Floaties.astro';
+
+interface Props {
+  stats: { label: string; value: string | number }[];
+  prev?: string;
+  next?: string;
+}
+const { stats, prev = 'var(--color-cloud)', next = 'var(--color-mist)' } = Astro.props;
+const paragraphs = studio.about.split(/\n\s*\n/).filter(Boolean).slice(0, 2);
+const bubble = ['bg-sun text-ink', 'bg-white text-grape', 'bg-grass text-white', 'bg-sky text-white'];
+---
+
+<section class="bg-mission relative isolate overflow-hidden pt-36 pb-40 text-white">
+  <Wave fill={prev} position="top" />
+  <Floaties layout="band" class="-z-10" />
+  <div class="container-x grid items-center gap-14 lg:grid-cols-[1.2fr_1fr]">
+    <div data-reveal>
+      <span class="tag-sticker">Our mission</span>
+      <h2 class="title-pop section-title mt-5">We make games that make people smile.</h2>
+      <div class="mt-6 space-y-4 text-lg font-semibold text-white/95">
+        {paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href="/games" class="btn btn-primary btn-lg">Join the fun</a>
+        <a href="/about" class="btn btn-ghost-light btn-lg">More about us →</a>
+      </div>
+    </div>
+    <dl class="grid grid-cols-2 gap-5" data-stagger>
+      {
+        stats.map((s, i) => (
+          <div
+            class:list={['stat-bubble flex flex-col items-center justify-center rounded-[28px] border-4 border-ink p-6 text-center shadow-[0_6px_0_var(--color-ink)]', bubble[i % 4], i % 2 ? 'rotate-2' : '-rotate-2']}
+            data-reveal
+          >
+            <dd class="font-display text-6xl tabular-nums" data-count={String(s.value)}>
+              {s.value}
+            </dd>
+            <dt class="mt-1 font-extrabold">{s.label}</dt>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <Wave fill={next} variant={2} />
+</section>
+
+<style>
+  .stat-bubble {
+    transition: rotate 0.4s var(--ease-spring), scale 0.4s var(--ease-spring);
+  }
+  .stat-bubble:hover {
+    rotate: 0deg;
+    scale: 1.06;
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        const m = (el.dataset.count ?? '').match(/^(\d+)(.*)$/);
+        if (!m || reduce) continue;
+        const target = Number(m[1]);
+        const suffix = m[2];
+        const start = performance.now();
+        const dur = 1400;
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = `${Math.round(target * eased)}${suffix}`;
+          if (t < 1) requestAnimationFrame(step);
+        };
+        el.textContent = `0${suffix}`;
+        requestAnimationFrame(step);
+      }
+    },
+    { threshold: 0.6 },
+  );
+  document.querySelectorAll('[data-count]').forEach((el) => io.observe(el));
+</script>

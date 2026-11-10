@@ -1,0 +1,34 @@
+## Project
+
+Indie game studio website: Astro 7 (static-first) on Cloudflare Workers, with a private R2 bucket for WebGL builds, APKs, media and Unity backups. Content is edited with Sveltia CMS (`public/admin/`), which commits Markdown/JSON to this repo. See README.md for the full architecture and deployment steps.
+
+## Development
+
+Start the dev server in background mode:
+
+```
+astro dev --background
+```
+
+Manage it with `astro dev stop`, `astro dev status` and `astro dev logs`.
+
+- `npm run check` type-checks everything (must stay at 0 errors).
+- `npm run preview` runs the built Worker in the real Cloudflare runtime. Use it to verify R2 streaming headers: the Vite dev server decodes `.br` responses, so Brotli passthrough can only be checked here.
+- Local secrets live in `.dev.vars` (copy `.dev.vars.example`).
+
+## Conventions
+
+- Pages are prerendered. Only R2 streaming routes (`src/pages/g|dl|m`) and the admin (`src/pages/admin/{login,files}.astro`, `src/pages/api/admin/*`) use `export const prerender = false`.
+- Read bindings and secrets with `import { env } from 'cloudflare:workers'` (not `Astro.locals.runtime`).
+- Content images sit next to each entry and are referenced by bare filename. Resolve them with `resolveImage`/`requireImage` from `src/lib/images.ts`.
+- The content schema is in `src/content.config.ts`, and the CMS fields are in `public/admin/config.yml`. Keep the two in sync.
+- Admin API keys must stay within `games/ apks/ media/ backups/` (`src/lib/admin-keys.ts`). Public routes must never serve `backups/`.
+- Tailwind v4 `translate-*` / `scale-*` utilities use the CSS `translate` / `scale` properties, not `transform`. Scripts that toggle position must set `el.style.translate`, not `el.style.transform`.
+- Page transitions use cross-document View Transitions (`@view-transition` in global.css). Game art uses `view-transition-name: game-art-<slug>`, and each name must appear only once per page (`GameCard` has a `morph` prop to turn it off).
+- Elements with `data-reveal` are animated by `src/scripts/motion.ts`. Don't put `data-reveal` on elements whose `transform` is set by other scripts (e.g. tilted cards). Wrap them instead.
+
+## Documentation
+
+- Astro: https://docs.astro.build
+- Cloudflare adapter: https://docs.astro.build/en/guides/integrations-guide/cloudflare/
+- Sveltia CMS: https://sveltiacms.app/en/docs

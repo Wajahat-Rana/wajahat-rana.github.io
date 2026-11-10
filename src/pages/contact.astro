@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Socials from '../components/Socials.astro';
+import Icon from '../components/Icon.astro';
+import studio from '../data/studio.json';
+---
+
+<BaseLayout title="Contact" description={`Get in touch with ${studio.name} ${studio.suffix}.`}>
+  <PageHeader tone="grass" kicker="Contact" title="Let's talk" lead="Bug reports, feedback, collaboration ideas or press enquiries: drop us a message." />
+
+  <section class="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_1.4fr]">
+    <div class="space-y-4" data-reveal>
+      <a href={`mailto:${studio.email}`} class="card flex items-center gap-4 p-5 transition hover:shadow-[var(--shadow-lift)]">
+        <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand"><Icon name="mail" /></span>
+        <span>
+          <span class="block text-xs font-bold tracking-wider text-muted uppercase">Email</span>
+          <span class="font-bold text-ink">{studio.email}</span>
+        </span>
+      </a>
+      <div class="card p-5">
+        <p class="text-xs font-bold tracking-wider text-muted uppercase">Follow us</p>
+        <Socials class="mt-3" />
+      </div>
+    </div>
+
+    <div data-reveal>
+      <h2 class="section-title">Send us a message</h2>
+      <div class="mt-6">
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

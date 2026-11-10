@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import { PLATFORM_LABELS } from '../lib/games';
+
+interface Props {
+  platforms: readonly string[];
+  tone?: 'light' | 'dark';
+}
+const { platforms, tone = 'light' } = Astro.props;
+const iconFor = (p: string) => (p === 'web' ? 'globe' : p === 'android' || p === 'ios' ? 'smartphone' : 'monitor');
+---
+
+<ul class="flex flex-wrap gap-2" aria-label="Platforms">
+  {
+    platforms.map((p) => (
+      <li
+        class:list={[
+          'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold',
+          tone === 'dark' ? 'bg-white/15 text-white backdrop-blur' : 'bg-mist text-ink',
+        ]}
+      >
+        <Icon name={iconFor(p)} size={14} />
+        {PLATFORM_LABELS[p] ?? p}
+      </li>
+    ))
+  }
+</ul>

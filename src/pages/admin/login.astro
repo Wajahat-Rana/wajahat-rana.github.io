@@ -1,0 +1,45 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Logo from '../../components/Logo.astro';
+import { isAuthenticated, passwordConfigured, MIN_PASSWORD_LENGTH } from '../../lib/auth';
+
+export const prerender = false;
+
+if (await isAuthenticated(Astro.cookies, env.ADMIN_PASSWORD)) {
+  return Astro.redirect('/admin/files');
+}
+Astro.response.headers.set('cache-control', 'no-store');
+
+const error = Astro.url.searchParams.get('error');
+const configured = passwordConfigured(env.ADMIN_PASSWORD);
+---
+
+<AdminLayout title="Sign in" showNav={false}>
+  <div class="grid min-h-[80dvh] place-items-center">
+    <div class="card w-full max-w-sm p-8">
+      <Logo />
+      <h1 class="mt-8 text-2xl font-bold text-ink">Studio admin</h1>
+      <p class="mt-2 text-sm text-muted">Upload builds, APKs and Unity backups.</p>
+
+      {
+        !configured ? (
+          <p class="mt-6 rounded-xl border border-warn/30 bg-warn/10 p-4 text-sm text-warn">
+            ADMIN_PASSWORD isn't set (or is shorter than {MIN_PASSWORD_LENGTH} characters). Run
+            <code class="mx-1">npx wrangler secret put ADMIN_PASSWORD</code>
+            for production, or create <code>.dev.vars</code> locally.
+          </p>
+        ) : (
+          <form method="post" action="/api/admin/login" class="mt-6 space-y-4">
+            <label class="block">
+              <span class="mb-2 block text-sm text-muted">Password</span>
+              <input class="field" type="password" name="password" required autocomplete="current-password" autofocus />
+            </label>
+            {error === 'wrong' && <p class="text-sm text-hot">Wrong password.</p>}
+            <button class="btn btn-primary w-full">Sign in</button>
+          </form>
+        )
+      }
+    </div>
+  </div>
+</AdminLayout>

@@ -1,0 +1,24 @@
+---
+/** Friendly placeholder shown while no games are published yet. */
+import Mascot from './Mascot.astro';
+import Socials from './Socials.astro';
+import Icon from './Icon.astro';
+---
+
+<div class="card relative mx-auto grid max-w-4xl items-center gap-6 overflow-hidden p-8 sm:grid-cols-[220px_1fr] sm:p-10" data-reveal>
+  <div class="absolute -top-16 -right-16 size-56 rounded-full bg-sun/30"></div>
+  <div class="relative mx-auto h-[220px] w-[200px]">
+    <Mascot class="h-full w-full" color="#7b5cff" />
+  </div>
+  <div class="relative text-center sm:text-left">
+    <span class="tag-sticker !bg-candy !text-white">Coming soon</span>
+    <h3 class="mt-4 text-4xl sm:text-5xl">Our games are on their way!</h3>
+    <p class="mt-3 text-lg font-semibold text-body">
+      We're polishing them up for launch. Soon you'll be able to play right here in your browser or grab them for Android.
+    </p>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+      <a href="/contact" class="btn btn-primary"><Icon name="mail" size={16} /> Get notified</a>
+      <Socials />
+    </div>
+  </div>
+</div>

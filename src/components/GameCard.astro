@@ -1,0 +1,133 @@
+---
+/**
+ * Sticker-style game card: poster art in a coloured frame, chunky title,
+ * bouncy hover (straightens, lifts, art zooms, Play button pops).
+ * The art morphs into the game page banner via View Transitions.
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { posterOf } from '../lib/images';
+import { STATUS_LABELS, PLATFORM_LABELS, isNew, type Game } from '../lib/games';
+
+interface Props {
+  game: Game;
+  eager?: boolean;
+  morph?: boolean;
+}
+const { game, eager = false, morph = true } = Astro.props;
+const d = game.data;
+const poster = posterOf(game);
+const fresh = isNew(game);
+const badge = fresh ? 'New!' : STATUS_LABELS[d.status];
+const badgeBg = fresh ? 'bg-candy text-white' : d.status === 'released' ? 'bg-grass text-white' : d.status === 'in-development' ? 'bg-sun text-ink' : 'bg-brand text-white';
+const iconFor = (p: string) => (p === 'web' ? 'globe' : p === 'android' || p === 'ios' ? 'smartphone' : 'monitor');
+const accent = d.accent ?? '#1f8fff';
+---
+
+<article class="game-card group relative flex h-full flex-col rounded-[28px] border-4 border-white bg-white p-2.5" style={`--accent:${accent}`}>
+  <div class="relative aspect-[4/5] overflow-hidden rounded-[20px]" style={`background:${accent}`}>
+    <div class="absolute inset-0" style={morph ? `view-transition-name: game-art-${game.id}` : undefined}>
+      <Image
+        src={poster}
+        alt=""
+        widths={[400, 600, 800]}
+        sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
+        class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-spring)] group-hover:scale-110"
+        loading={eager ? 'eager' : 'lazy'}
+      />
+    </div>
+    {
+      d.hoverClip && (
+        <video
+          class="hover-clip absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500"
+          src={d.hoverClip}
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+        />
+      )
+    }
+    <span class:list={['font-display absolute top-3 left-3 rounded-full border-[3px] border-ink px-3 py-1 text-sm tracking-wide uppercase shadow-[0_3px_0_var(--color-ink)] -rotate-3', badgeBg]}>
+      {badge}
+    </span>
+    {
+      d.webgl && (
+        <span class="play-pop font-display absolute right-3 bottom-3 grid size-14 place-items-center rounded-full border-[3px] border-ink bg-sun text-ink shadow-[0_4px_0_var(--color-ink)]">
+          <Icon name="play" size={20} />
+        </span>
+      )
+    }
+  </div>
+
+  <div class="flex flex-1 flex-col px-2 pt-4 pb-2">
+    <h3 class="text-[1.65rem] leading-tight">
+      <a href={`/games/${game.id}`} class="after:absolute after:inset-0 after:z-10 after:rounded-[28px] after:content-['']">{d.title}</a>
+    </h3>
+    <p class="mt-1.5 line-clamp-2 text-[0.95rem] leading-snug text-body">{d.tagline}</p>
+    <div class="mt-auto flex items-center gap-1.5 pt-4">
+      {
+        d.platforms.map((p) => (
+          <span class="grid size-8 place-items-center rounded-full bg-cloud text-ink" title={PLATFORM_LABELS[p]}>
+            <Icon name={iconFor(p)} size={15} label={PLATFORM_LABELS[p]} />
+          </span>
+        ))
+      }
+      <span class="ml-auto text-xs font-extrabold tracking-wide text-muted uppercase">{d.genres[0]}</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .game-card {
+    box-shadow: var(--shadow-card);
+    transition:
+      rotate 0.5s var(--ease-spring),
+      translate 0.5s var(--ease-spring),
+      scale 0.5s var(--ease-spring),
+      box-shadow 0.4s;
+  }
+  :global(li:nth-child(3n + 1)) > .game-card {
+    rotate: -1.5deg;
+  }
+  :global(li:nth-child(3n + 2)) > .game-card {
+    rotate: 1deg;
+  }
+  :global(li:nth-child(3n)) > .game-card {
+    rotate: -0.5deg;
+  }
+  .game-card:hover,
+  .game-card:focus-within {
+    rotate: 0deg !important;
+    translate: 0 -10px;
+    scale: 1.03;
+    box-shadow:
+      0 14px 0 -4px color-mix(in srgb, var(--accent) 45%, transparent),
+      0 34px 50px -18px color-mix(in srgb, var(--accent) 80%, #1b2a4e);
+  }
+  .play-pop {
+    transition: scale 0.4s var(--ease-spring), rotate 0.4s var(--ease-spring);
+  }
+  .game-card:hover .play-pop {
+    scale: 1.2;
+    rotate: -10deg;
+  }
+</style>
+
+<script>
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  document.querySelectorAll<HTMLElement>('.game-card').forEach((card) => {
+    if (card.dataset.bound) return;
+    card.dataset.bound = '1';
+    const video = card.querySelector<HTMLVideoElement>('.hover-clip');
+    if (!video || !fine) return;
+    card.addEventListener('pointerenter', () => {
+      video.play().then(() => (video.style.opacity = '1')).catch(() => {});
+    });
+    card.addEventListener('pointerleave', () => {
+      video.style.opacity = '0';
+      video.pause();
+    });
+  });
+</script>

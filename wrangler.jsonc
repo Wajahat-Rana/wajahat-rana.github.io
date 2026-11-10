@@ -1,0 +1,23 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// Worker name -> your free URL becomes https://<name>.<account>.workers.dev
+	"name": "neonforge",
+	"compatibility_date": "2026-11-03",
+	"compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
+	"main": "@astrojs/cloudflare/entrypoints/server",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS"
+	},
+	// One private R2 bucket holds WebGL builds, APKs, media and Unity backups.
+	// Create it once with:  npx wrangler r2 bucket create studio-files
+	"r2_buckets": [
+		{
+			"binding": "BUCKET",
+			"bucket_name": "studio-files"
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
+}

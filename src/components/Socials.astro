@@ -1,0 +1,47 @@
+---
+import studio from '../data/studio.json';
+import Icon from './Icon.astro';
+
+interface Props {
+  class?: string;
+  /** "plain": small brand-coloured glyphs (header). "round": coloured circles (footer). */
+  variant?: 'plain' | 'round';
+}
+const { class: cls = '', variant = 'plain' } = Astro.props;
+
+const map = [
+  { key: 'github', icon: 'github', label: 'GitHub', color: '#181717' },
+  { key: 'itch', icon: 'itch', label: 'itch.io', color: '#fa5c5c' },
+  { key: 'youtube', icon: 'youtube', label: 'YouTube', color: '#ff0000' },
+  { key: 'x', icon: 'x', label: 'X (Twitter)', color: '#000000' },
+  { key: 'linkedin', icon: 'linkedin', label: 'LinkedIn', color: '#0a66c2' },
+  { key: 'discord', icon: 'discord', label: 'Discord', color: '#5865f2' },
+  { key: 'playStore', icon: 'playstore', label: 'Google Play', color: '#01875f' },
+] as const;
+const socials = studio.socials as Record<string, string>;
+const items = map.filter((m) => socials[m.key]);
+---
+
+{
+  items.length > 0 && (
+    <ul class:list={['flex flex-wrap items-center', variant === 'round' ? 'gap-3' : 'gap-1', cls]}>
+      {items.map((m) => (
+        <li>
+          <a
+            href={socials[m.key]}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={m.label}
+            class:list={[
+              'grid place-items-center transition-transform hover:-translate-y-0.5',
+              variant === 'round' ? 'size-10 rounded-full text-white' : 'size-9 rounded-lg hover:bg-mist',
+            ]}
+            style={variant === 'round' ? `background:${m.color === '#000000' || m.color === '#181717' ? '#2b2f38' : m.color}` : `color:${m.color}`}
+          >
+            <Icon name={m.icon} size={variant === 'round' ? 18 : 18} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

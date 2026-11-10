@@ -1,0 +1,74 @@
+---
+import studio from '../data/studio.json';
+import Logo from './Logo.astro';
+import Socials from './Socials.astro';
+import Floaties from './Floaties.astro';
+
+const year = new Date().getFullYear();
+const cols = [
+  {
+    title: 'Play',
+    links: [
+      { href: '/games', label: 'All games' },
+      { href: '/games?platform=web', label: 'Play in browser' },
+      { href: '/games?platform=android', label: 'Android downloads' },
+    ],
+  },
+  {
+    title: 'Studio',
+    links: [
+      { href: '/about', label: 'About us' },
+      { href: '/devlog', label: 'News & devlog' },
+      { href: '/press', label: 'Press kit' },
+    ],
+  },
+  {
+    title: 'Say hi',
+    links: [
+      { href: '/contact', label: 'Contact' },
+      { href: `mailto:${studio.email}`, label: studio.email },
+      { href: '/rss.xml', label: 'RSS feed' },
+    ],
+  },
+];
+---
+
+<footer class="relative isolate overflow-hidden bg-night pt-28 text-white">
+  <!-- wavy top edge in the page colour -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-[60px] sm:h-[90px]" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" class="h-full w-full rotate-180">
+      <path d="M0,64 C180,110 360,10 540,40 C720,70 900,120 1080,80 C1260,40 1350,30 1440,50 L1440,120 L0,120 Z" fill="var(--color-mist)"></path>
+    </svg>
+  </div>
+  <Floaties layout="corners" class="-z-10 opacity-70" />
+
+  <div class="container-x grid gap-12 pb-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="max-w-sm">
+      <Logo tone="light" />
+      <p class="mt-5 leading-relaxed text-white/75">{studio.description}</p>
+      <Socials variant="round" class="mt-6" />
+    </div>
+    {
+      cols.map((c) => (
+        <div>
+          <h2 class="text-xl !text-sun">{c.title}</h2>
+          <ul class="mt-4 space-y-3">
+            {c.links.map((l) => (
+              <li>
+                <a href={l.href} class="font-semibold text-white/80 transition hover:text-white hover:underline hover:decoration-2 hover:underline-offset-4">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <div class="border-t-2 border-white/10">
+    <div class="container-x flex flex-col gap-2 py-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
+      <p>©{year} {studio.name} {studio.suffix}. Made with love (and lots of coffee).</p>
+      <p class="font-display tracking-wide text-white/80 uppercase">{studio.tagline}</p>
+    </div>
+  </div>
+</footer>

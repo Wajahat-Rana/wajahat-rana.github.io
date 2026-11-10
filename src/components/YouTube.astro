@@ -1,0 +1,41 @@
+---
+/** Lightweight YouTube embed: shows the thumbnail and only loads the player on click. */
+import Icon from './Icon.astro';
+interface Props {
+  id: string;
+  title: string;
+}
+const { id, title } = Astro.props;
+---
+
+<div class="yt-lite group relative aspect-video overflow-hidden rounded-2xl bg-night" data-id={id} data-title={title}>
+  <img
+    src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+    alt=""
+    class="h-full w-full object-cover opacity-80 transition-opacity group-hover:opacity-100"
+    loading="lazy"
+  />
+  <button
+    type="button"
+    class="absolute inset-0 grid place-items-center"
+    aria-label={`Play trailer: ${title}`}
+  >
+    <span class="grid size-20 place-items-center rounded-full bg-brand text-white shadow-xl transition-transform duration-300 group-hover:scale-110">
+      <Icon name="play" size={30} />
+    </span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.yt-lite').forEach((el) => {
+    el.querySelector('button')!.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${el.dataset.id}?autoplay=1&rel=0`;
+      iframe.title = el.dataset.title ?? 'Trailer';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.className = 'absolute inset-0 h-full w-full';
+      el.replaceChildren(iframe);
+    });
+  });
+</script>

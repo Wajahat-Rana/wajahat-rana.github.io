@@ -1,0 +1,100 @@
+---
+/** Screenshot grid with a keyboard-accessible <dialog> lightbox. */
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  images: ImageMetadata[];
+  title: string;
+}
+const { images, title } = Astro.props;
+
+const full = await Promise.all(
+  images.map(async (src) => (await getImage({ src, width: 1920, format: 'webp' })).src),
+);
+---
+
+{
+  images.length > 0 && (
+    <div class="gallery">
+      <ul class="grid grid-cols-2 gap-3 md:grid-cols-3" data-stagger>
+        {images.map((src, i) => (
+          <li data-reveal>
+            <button
+              type="button"
+              class="gallery-thumb group relative block aspect-video w-full overflow-hidden rounded-xl bg-cloud"
+              data-index={i}
+              aria-label={`Open screenshot ${i + 1} of ${images.length}`}
+            >
+              <Image
+                src={src}
+                alt={`${title} screenshot ${i + 1}`}
+                width={640}
+                height={360}
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <span class="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <dialog class="lightbox m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/90 backdrop:backdrop-blur-md" aria-label={`${title} screenshots`}>
+        <div class="relative flex h-[100dvh] w-screen items-center justify-center p-4 sm:p-12">
+          <img class="lb-img max-h-full max-w-full rounded-xl shadow-2xl" alt="" data-srcs={JSON.stringify(full)} />
+          <button type="button" class="lb-close absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Close">
+            <Icon name="close" />
+          </button>
+          <button type="button" class="lb-prev absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Previous screenshot">
+            <Icon name="arrow-left" />
+          </button>
+          <button type="button" class="lb-next absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Next screenshot">
+            <Icon name="arrow-right" />
+          </button>
+          <p class="lb-count absolute bottom-4 left-1/2 -translate-x-1/2 text-xs font-semibold tracking-widest text-white/70" />
+        </div>
+      </dialog>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('.gallery').forEach((g) => {
+    const dialog = g.querySelector('dialog')!;
+    const img = g.querySelector<HTMLImageElement>('.lb-img')!;
+    const count = g.querySelector<HTMLElement>('.lb-count')!;
+    const srcs: string[] = JSON.parse(img.dataset.srcs ?? '[]');
+    let idx = 0;
+    const show = (i: number) => {
+      idx = (i + srcs.length) % srcs.length;
+      img.src = srcs[idx];
+      img.alt = `Screenshot ${idx + 1}`;
+      count.textContent = `${idx + 1} / ${srcs.length}`;
+    };
+    g.querySelectorAll<HTMLButtonElement>('.gallery-thumb').forEach((b) =>
+      b.addEventListener('click', () => {
+        show(Number(b.dataset.index));
+        dialog.showModal();
+        (window as any).__lenis?.stop();
+      }),
+    );
+    dialog.addEventListener('close', () => (window as any).__lenis?.start());
+    g.querySelector('.lb-close')!.addEventListener('click', () => dialog.close());
+    g.querySelector('.lb-prev')!.addEventListener('click', () => show(idx - 1));
+    g.querySelector('.lb-next')!.addEventListener('click', () => show(idx + 1));
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || (e.target as HTMLElement).classList.contains('relative')) dialog.close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'ArrowRight') show(idx + 1);
+    });
+    let sx = 0;
+    dialog.addEventListener('touchstart', (e) => (sx = e.touches[0].clientX), { passive: true });
+    dialog.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+    });
+  });
+</script>

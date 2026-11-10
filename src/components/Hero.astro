@@ -1,0 +1,92 @@
+---
+/**
+ * Playful home hero: sky gradient, rotating sunburst, drifting clouds,
+ * floating shapes, the studio mascot and a fan of game posters.
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Clouds from './Clouds.astro';
+import Floaties from './Floaties.astro';
+import Mascot from './Mascot.astro';
+import Wave from './Wave.astro';
+import studio from '../data/studio.json';
+import { posterOf } from '../lib/images';
+import type { Game } from '../lib/games';
+
+interface Props {
+  games: Game[];
+}
+const { games } = Astro.props;
+const fan = games.slice(0, 3);
+const words = studio.heroTitle.split(' ');
+const lead = words.slice(0, -2).join(' ');
+const pop = words.slice(-2).join(' ');
+const playable = games.filter((g) => g.data.webgl).length;
+
+// Positions for the poster fan (left, centre, right)
+const fanStyle = [
+  'left-[2%] top-[12%] -rotate-[14deg] z-[1]',
+  'left-[30%] top-[2%] rotate-[3deg] z-[2]',
+  'left-[58%] top-[14%] rotate-[15deg] z-[1]',
+];
+---
+
+<section class="hero relative isolate -mt-[84px] overflow-hidden bg-sky-grad pt-[84px]">
+  <div class="sunburst absolute top-1/2 left-[70%] -z-10 size-[1100px] -translate-x-1/2 -translate-y-1/2"></div>
+  <Clouds class="-z-10 opacity-55" />
+  <Floaties layout="hero" class="-z-10" />
+
+  <div class="container-x grid min-h-[min(88svh,820px)] items-center gap-10 pt-10 pb-36 lg:grid-cols-[1.05fr_1fr] lg:pt-0">
+    <div class="relative z-10 text-center lg:text-left">
+      <span class="tag-sticker" data-reveal>🎮 Indie game studio</span>
+      <h1 class="title-pop mt-6 text-[3.2rem] leading-[0.95] sm:text-7xl lg:text-[5.4rem]" data-reveal data-reveal-delay="0.1">
+        {lead} <span class="text-sun">{pop}</span>
+      </h1>
+      <p class="text-shadow-ink mx-auto mt-6 max-w-xl text-lg font-bold text-white sm:text-xl lg:mx-0" data-reveal data-reveal-delay="0.2">
+        {studio.heroSubtitle}
+      </p>
+      <div class="mt-9 flex flex-wrap justify-center gap-4 lg:justify-start" data-reveal data-reveal-delay="0.3">
+        <a href="#games" class="btn btn-primary btn-lg"><Icon name="play" size={18} /> Play our games</a>
+        <a href="/devlog" class="btn btn-outline btn-lg">Latest news</a>
+      </div>
+      <ul class="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start" data-reveal data-reveal-delay="0.4">
+        {games.length > 0 ? <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">⭐ {games.length} games</li> : <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">🚀 Games coming soon</li>}
+        {playable > 0 && <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">🕹️ {playable} play in browser</li>}
+        {games.some((g) => g.data.platforms.includes('android') || g.data.apkFile) && <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">📱 Android ready</li>}
+      </ul>
+    </div>
+
+    <div class="relative mx-auto h-[380px] w-full max-w-[520px] sm:h-[460px]" data-reveal data-reveal-delay="0.2">
+      {
+        fan.map((g, i) => (
+          <a
+            href={`/games/${g.id}`}
+            class:list={['fan-card absolute w-[40%] overflow-hidden rounded-[22px] border-[5px] border-white bg-white shadow-[var(--shadow-lift)]', fanStyle[i]]}
+            style={`animation-delay:-${i * 1.3}s`}
+            aria-label={g.data.title}
+          >
+            <Image src={posterOf(g)} alt="" width={360} height={450} fit="cover" class="aspect-[4/5] w-full object-cover" loading="eager" />
+          </a>
+        ))
+      }
+      {fan.length === 0 && <span class="tag-sticker absolute top-[14%] left-1/2 z-[4] -translate-x-1/2 !rotate-[-6deg] !text-xl">New games loading…</span>}
+      <Mascot class:list={['absolute bottom-0 left-1/2 z-[3] -translate-x-1/2', fan.length ? 'h-[62%]' : 'h-[78%]']} />
+    </div>
+  </div>
+
+  <Wave fill="var(--color-mist)" />
+</section>
+
+<style>
+  .fan-card {
+    animation: bob 5s ease-in-out infinite;
+    transition:
+      scale 0.4s var(--ease-spring),
+      rotate 0.4s var(--ease-spring);
+  }
+  .fan-card:hover {
+    scale: 1.08;
+    rotate: 0deg;
+    z-index: 4;
+  }
+</style>

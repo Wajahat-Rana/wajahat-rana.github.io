@@ -1,0 +1,137 @@
+---
+/**
+ * "Play it right now": the featured WebGL game embedded on the page.
+ * Loads only after a click; touch devices open the full-screen player.
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Wave from './Wave.astro';
+import Floaties from './Floaties.astro';
+import { requireImage, iconOf } from '../lib/images';
+import { playUrl, type Game } from '../lib/games';
+
+interface Props {
+  game: Game;
+  /** Colour of the section below, for the wavy bottom edge. */
+  next?: string;
+  /** Colour of the section above; adds a wavy top edge when set. */
+  prev?: string;
+}
+const { game, next = 'var(--color-cloud)', prev } = Astro.props;
+const d = game.data;
+const cover = requireImage(game.filePath, d.cover);
+const portrait = d.webglOrientation === 'portrait';
+---
+
+<section class:list={['play-spot relative isolate overflow-hidden bg-sun pb-36', prev ? 'pt-32' : 'pt-16 sm:pt-20']}>
+  {prev && <Wave fill={prev} position="top" />}
+  <div class="sunburst pointer-events-none absolute top-1/2 left-[64%] -z-10 size-[1100px] -translate-x-1/2 -translate-y-1/2 opacity-80"></div>
+  <Floaties layout="band" class="-z-10" />
+
+  <div class="container-x grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+    <div data-reveal>
+      <span class="tag-sticker !bg-white">No download needed</span>
+      <h2 class="section-title mt-5">Play it right now!</h2>
+      <div class="mt-6 flex items-center gap-4">
+        <Image src={iconOf(game)} alt="" width={128} height={128} fit="cover" class="size-16 rounded-2xl border-[3px] border-ink object-cover shadow-[0_4px_0_var(--color-ink)]" />
+        <div>
+          <p class="font-display text-3xl text-ink">{d.title}</p>
+          <p class="font-bold text-ink/70">{d.genres.slice(0, 3).join(' · ')}</p>
+        </div>
+      </div>
+      <p class="mt-5 max-w-md text-lg font-semibold text-ink/85">{d.tagline}</p>
+      {
+        d.controls && (
+          <p class="mt-5 inline-flex items-start gap-2 rounded-2xl border-[3px] border-dashed border-ink/40 bg-white/60 px-4 py-3 font-bold text-ink">
+            <Icon name="gamepad" size={20} class="mt-0.5 shrink-0" /> {d.controls}
+          </p>
+        )
+      }
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={playUrl(game)} class="btn btn-blue">
+          <Icon name="maximize" size={16} /> Full screen
+        </a>
+        <a href={`/games/${game.id}`} class="btn btn-outline">Game details</a>
+      </div>
+    </div>
+
+    <div data-reveal>
+      <div
+        class:list={[
+          'spot-frame relative mx-auto rotate-[1.5deg] overflow-hidden rounded-[32px] border-[6px] border-ink bg-ink shadow-[0_12px_0_var(--color-ink)] transition-[rotate] duration-500 hover:rotate-0',
+          portrait ? 'aspect-[9/16] max-h-[640px]' : 'aspect-video w-full',
+        ]}
+        data-src={`/g/${game.id}/index.html`}
+        data-play={playUrl(game)}
+        data-title={d.title}
+      >
+        <button type="button" class="spot-start group absolute inset-0 grid place-items-center" aria-label={`Play ${d.title} here`}>
+          <Image src={cover} alt="" widths={[640, 960, 1400]} sizes="(min-width: 1024px) 700px, 100vw" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          <span class="absolute inset-0 bg-ink/20"></span>
+          <span class="relative flex flex-col items-center gap-4">
+            <span class="pulse-ring relative grid size-28 place-items-center rounded-full border-4 border-ink bg-candy text-white shadow-[0_6px_0_var(--color-ink)] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110">
+              <Icon name="play" size={40} />
+            </span>
+            <span class="font-display rounded-full border-[3px] border-ink bg-white px-5 py-2 text-lg tracking-wide text-ink uppercase shadow-[0_4px_0_var(--color-ink)]">Click to play</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <Wave fill={next} />
+</section>
+
+<style>
+  .pulse-ring::before,
+  .pulse-ring::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 999px;
+    border: 4px solid #fff;
+    animation: pulse 2.2s ease-out infinite;
+  }
+  .pulse-ring::after {
+    animation-delay: 1.1s;
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.spot-frame').forEach((frame) => {
+    const btn = frame.querySelector<HTMLButtonElement>('.spot-start')!;
+    btn.addEventListener('click', () => {
+      if (matchMedia('(pointer: coarse)').matches) {
+        location.href = frame.dataset.play!;
+        return;
+      }
+      const iframe = document.createElement('iframe');
+      iframe.src = frame.dataset.src!;
+      iframe.title = `${frame.dataset.title} (WebGL game)`;
+      iframe.allow = 'autoplay; fullscreen; gamepad';
+      iframe.allowFullscreen = true;
+      iframe.className = 'absolute inset-0 h-full w-full border-0';
+      frame.replaceChildren(iframe);
+      frame.classList.remove('rotate-[1.5deg]');
+      iframe.addEventListener('load', () => iframe.contentWindow?.focus());
+      (window as any).__lenis?.stop();
+      const resume = (e: Event) => {
+        if (!frame.contains(e.target as Node)) {
+          (window as any).__lenis?.start();
+          document.removeEventListener('pointerdown', resume);
+        }
+      };
+      document.addEventListener('pointerdown', resume);
+    });
+  });
+</script>

@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import MissionBand from '../components/MissionBand.astro';
+import Socials from '../components/Socials.astro';
+import Icon from '../components/Icon.astro';
+import studio from '../data/studio.json';
+import { getGames, studioStats } from '../lib/games';
+
+const games = await getGames();
+const stats = studioStats(games, studio.founded);
+const paragraphs = studio.about.split(/\n\s*\n/).filter(Boolean);
+
+const values = [
+  { icon: 'gamepad', title: 'Game feel first', body: 'We prototype the moment-to-moment fun before anything else. If it doesn’t feel good with grey boxes, it won’t feel good with art.' },
+  { icon: 'globe', title: 'Zero friction', body: 'Playable in a browser tab whenever possible. Fewer installs, more players, faster feedback.' },
+  { icon: 'sparkles', title: 'Ship & learn', body: 'Small scopes, real releases, honest postmortems. Every game teaches us something for the next one.' },
+];
+---
+
+<BaseLayout title="About Us" description={studio.description}>
+  <PageHeader tone="grape" kicker="About us" title={studio.heroTitle} lead={studio.tagline} />
+
+  <section class="container-x grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.3fr_1fr]">
+    <div class="prose-site" data-reveal>
+      {paragraphs.map((p) => <p>{p}</p>)}
+    </div>
+    <div class="card h-fit p-7" data-reveal>
+      <h2 class="text-lg">Studio facts</h2>
+      <dl class="mt-4 divide-y divide-line text-sm">
+        <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Founded</dt><dd class="font-semibold text-ink">{studio.founded}</dd></div>
+        <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Based in</dt><dd class="font-semibold text-ink">{studio.location}</dd></div>
+        <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Main engine</dt><dd class="font-semibold text-ink">Unity</dd></div>
+        <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Contact</dt><dd><a class="font-semibold text-brand hover:underline" href={`mailto:${studio.email}`}>{studio.email}</a></dd></div>
+      </dl>
+      <Socials class="mt-4" />
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="container-x">
+      <h2 class="section-title" data-reveal>How we work</h2>
+      <ul class="mt-10 grid gap-6 md:grid-cols-3" data-stagger>
+        {
+          values.map((v) => (
+            <li class="card p-7" data-reveal>
+              <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand">
+                <Icon name={v.icon as any} size={22} />
+              </span>
+              <h3 class="mt-5 text-xl">{v.title}</h3>
+              <p class="mt-3 leading-relaxed text-body">{v.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <MissionBand stats={stats} prev="var(--color-mist)" />
+
+  <section class="container-x py-16 sm:py-20">
+    <h2 class="section-title" data-reveal>What we build with</h2>
+    <ul class="mt-8 flex flex-wrap gap-3" data-stagger>
+      {
+        studio.tools.map((t) => (
+          <li class="font-display rounded-2xl border-[3px] border-ink bg-white px-5 py-2.5 text-lg tracking-wide text-ink shadow-[0_4px_0_var(--color-ink)]" data-reveal>
+            {t}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

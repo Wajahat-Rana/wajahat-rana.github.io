@@ -1,0 +1,133 @@
+---
+import '../styles/global.css';
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import studio from '../data/studio.json';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import BackToTop from '../components/BackToTop.astro';
+import defaultOg from '../assets/og-default.png';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: ImageMetadata | string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  /** Hide navbar/footer (used by the full-screen game player). */
+  bare?: boolean;
+  accent?: string;
+}
+
+const {
+  title,
+  description = studio.description,
+  image = defaultOg,
+  type = 'website',
+  jsonLd,
+  noindex = false,
+  bare = false,
+  accent,
+} = Astro.props;
+
+const brand = `${studio.name} ${studio.suffix}`;
+const fullTitle = title ? `${title} — ${brand}` : `${brand} — ${studio.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+let ogImage: string;
+if (typeof image === 'string') {
+  ogImage = new URL(image, Astro.site).href;
+} else {
+  const img = await getImage({ src: image, width: 1200, height: 630, format: 'jpg', fit: 'cover' });
+  ogImage = new URL(img.src, Astro.site).href;
+}
+
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: brand,
+  url: Astro.site?.href,
+  logo: new URL('/favicon.svg', Astro.site).href,
+  sameAs: Object.values(studio.socials).filter(Boolean),
+};
+const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+
+<!doctype html>
+<html lang="en" style={accent ? `--accent:${accent}` : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${brand} Devlog`} href="/rss.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={brand} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+    <!-- Hide [data-reveal] elements until GSAP animates them in (only when motion is allowed). -->
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-motion');
+        // Safety net: never leave content hidden if scripts fail to load.
+        setTimeout(function () {
+          if (!window.gsap && !document.documentElement.dataset.motionReady) {
+            document.documentElement.classList.remove('js-motion');
+          }
+        }, 4000);
+      }
+    </script>
+    <slot name="head" />
+  </head>
+  <body class:list={[bare && 'overflow-hidden']}>
+    <a
+      href="#main"
+      class="fixed top-3 left-3 z-[100] -translate-y-20 rounded-lg bg-brand px-4 py-2 font-semibold text-white transition-transform focus:translate-y-0"
+      >Skip to content</a
+    >
+    {!bare && <Navbar />}
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+    {!bare && <BackToTop />}
+
+    <script>
+      import '../scripts/motion';
+      import '../scripts/easter-egg';
+      document.documentElement.dataset.motionReady = '1';
+    </script>
+
+    {
+      studio.cfAnalyticsToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: studio.cfAnalyticsToken })}
+        />
+      )
+    }
+  </body>
+</html>

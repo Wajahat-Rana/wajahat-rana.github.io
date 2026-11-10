@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import { resolveImage } from '../lib/images';
+import { formatDate, type Post } from '../lib/games';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const cover = resolveImage(post.filePath, post.data.cover);
+---
+
+<article class="news-card card group relative flex h-full flex-col overflow-hidden p-2.5">
+  <div class="aspect-[16/10] overflow-hidden rounded-[18px] bg-cloud">
+    {cover && <Image src={cover} alt="" width={800} height={500} class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-spring)] group-hover:scale-110" />}
+  </div>
+  <div class="flex flex-1 flex-col gap-2 px-3 pt-4 pb-3">
+    <div class="flex items-center gap-2 text-sm">
+      {post.data.tags[0] && <span class="font-display rounded-full bg-brand-soft px-3 py-0.5 tracking-wide text-brand uppercase">{post.data.tags[0]}</span>}
+      <time datetime={post.data.date.toISOString()} class="font-bold text-muted">{formatDate(post.data.date)}</time>
+    </div>
+    <h3 class="text-2xl">
+      <a href={`/devlog/${post.id}`} class="after:absolute after:inset-0 after:content-['']">{post.data.title}</a>
+    </h3>
+    <p class="line-clamp-3 text-body">{post.data.excerpt}</p>
+    <span class="font-display mt-auto inline-flex items-center gap-1.5 pt-2 tracking-wide text-brand uppercase">
+      Read more <Icon name="arrow-right" size={16} class="transition-transform group-hover:translate-x-1" />
+    </span>
+  </div>
+</article>
+
+<style>
+  .news-card {
+    transition:
+      translate 0.4s var(--ease-spring),
+      rotate 0.4s var(--ease-spring),
+      box-shadow 0.4s;
+  }
+  .news-card:hover {
+    translate: 0 -8px;
+    rotate: -1deg;
+    box-shadow: var(--shadow-lift);
+  }
+</style>

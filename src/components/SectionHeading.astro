@@ -1,0 +1,17 @@
+---
+interface Props {
+  kicker?: string;
+  title: string;
+  lead?: string;
+  align?: 'left' | 'center';
+  as?: 'h1' | 'h2';
+}
+const { kicker, title, lead, align = 'left', as: Tag = 'h2' } = Astro.props;
+---
+
+<div class:list={['max-w-2xl', align === 'center' && 'mx-auto text-center']} data-reveal>
+  {kicker && <p class="kicker">{kicker}</p>}
+  <Tag class:list={['mt-2', Tag === 'h1' ? 'text-4xl sm:text-5xl' : 'section-title']}>{title}</Tag>
+  {lead && <p class="mt-4 text-base leading-relaxed text-body sm:text-lg">{lead}</p>}
+  <slot />
+</div>

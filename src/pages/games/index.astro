@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import GameGrid from '../../components/GameGrid.astro';
+import { getGames } from '../../lib/games';
+
+const games = await getGames();
+---
+
+<BaseLayout title="Games" description="Every game from the studio. Play WebGL builds in your browser or download Android APKs.">
+  <PageHeader
+    kicker={games.length ? `${games.length} games` : 'Coming soon'}
+    title="Games for Everyone"
+    lead="Pick a platform to find something you can play right now in your browser, or download for your Android phone."
+  />
+  <section class="container-x py-14 sm:py-16">
+    <GameGrid games={games} filters />
+  </section>
+</BaseLayout>

@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getGames, type Game } from '../../lib/games';
+import { requireImage, iconOf } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const games = (await getGames()).filter((g) => g.data.webgl);
+  return games.map((game) => ({ params: { slug: game.id }, props: { game } }));
+}
+
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+const d = game.data;
+const cover = requireImage(game.filePath, d.cover);
+const portrait = d.webglOrientation === 'portrait';
+---
+
+<BaseLayout title={`Play ${d.title}`} description={`Play ${d.title} in your browser. ${d.tagline}`} image={cover} bare>
+  <div class="flex h-[100dvh] flex-col bg-night text-white">
+    <!-- Toolbar -->
+    <header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-night-2 px-3 sm:px-5">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href={`/games/${game.id}`} class="grid size-9 shrink-0 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white" aria-label={`Back to ${d.title}`}>
+          <Icon name="arrow-left" size={18} />
+        </a>
+        <Image src={iconOf(game)} alt="" width={64} height={64} fit="cover" class="size-8 rounded-lg object-cover" />
+        <div class="min-w-0">
+          <p class="truncate text-sm font-bold">{d.title}</p>
+          {d.controls && <p class="hidden truncate text-xs text-white/60 md:block">{d.controls}</p>}
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="reload" type="button" class="grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white" aria-label="Restart game">
+          <Icon name="refresh" size={18} />
+        </button>
+        <button id="fullscreen" type="button" class="btn btn-primary !px-3 !py-2.5" aria-label="Fullscreen">
+          <Icon name="maximize" size={14} /><span class="hidden sm:inline">Fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Stage -->
+    <div class="relative flex min-h-0 flex-1 items-center justify-center sm:p-4">
+      <div id="stage" class:list={['relative h-full overflow-hidden bg-black sm:rounded-xl', portrait ? 'aspect-[9/16] max-w-full' : 'w-full']}>
+        <iframe
+          id="game-frame"
+          title={`${d.title} (WebGL game)`}
+          src={`/g/${game.id}/index.html`}
+          class="absolute inset-0 h-full w-full border-0"
+          allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer"
+          allowfullscreen
+        ></iframe>
+
+        <div id="loader" class="absolute inset-0 grid place-items-center bg-night transition-opacity duration-700">
+          <div class="flex flex-col items-center gap-5 text-center">
+            <div class="loader-ring size-14 rounded-full border-4 border-white/15 border-t-brand"></div>
+            <div>
+              <p class="text-sm font-bold tracking-[0.16em] uppercase">Loading {d.title}</p>
+              <p class="mt-1 text-sm text-white/60">Big games can take a moment on first load.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-note" class="hidden shrink-0 items-start gap-3 border-t border-white/10 bg-night-2 px-4 py-3 text-xs text-white/70">
+      <Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand" />
+      <p>
+        Browser games run best on desktop.{' '}
+        {d.apkFile && <a href={`/games/${game.id}`} class="font-semibold text-brand underline">Get the Android version</a>}
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .loader-ring {
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+
+<script>
+  const frame = document.getElementById('game-frame') as HTMLIFrameElement;
+  const loader = document.getElementById('loader')!;
+  const stage = document.getElementById('stage')!;
+
+  const hide = () => {
+    loader.style.opacity = '0';
+    setTimeout(() => (loader.style.display = 'none'), 700);
+  };
+  frame.addEventListener('load', hide);
+  setTimeout(hide, 15000);
+
+  document.getElementById('fullscreen')!.addEventListener('click', () => {
+    const el: any = stage;
+    (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
+  });
+  document.getElementById('reload')!.addEventListener('click', () => {
+    loader.style.display = '';
+    loader.style.opacity = '1';
+    frame.src = frame.src;
+  });
+
+  if (matchMedia('(pointer: coarse)').matches) {
+    const note = document.getElementById('mobile-note')!;
+    note.classList.remove('hidden');
+    note.classList.add('flex');
+  }
+  frame.addEventListener('load', () => frame.contentWindow?.focus());
+</script>

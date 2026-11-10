@@ -1,0 +1,103 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import Socials from './Socials.astro';
+
+const links = [
+  { href: '/games', label: 'Games' },
+  { href: '/devlog', label: 'News' },
+  { href: '/about', label: 'About' },
+  { href: '/press', label: 'Press' },
+  { href: '/contact', label: 'Contact' },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+
+<header id="site-nav" class="sticky top-0 z-50 px-2 pt-2 sm:px-4 sm:pt-3" data-scrolled="false">
+  <nav
+    class="nav-shell mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 rounded-[22px] border-[3px] border-ink bg-white px-3 shadow-[0_5px_0_var(--color-ink)] sm:px-5"
+    aria-label="Main"
+  >
+    <Logo />
+    <ul class="hidden items-center gap-1 lg:flex">
+      {
+        links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class:list={[
+                'nav-link font-display relative rounded-xl px-4 py-2 text-[1.1rem] tracking-wide uppercase transition',
+                isActive(l.href) ? 'bg-brand-soft text-brand' : 'text-ink hover:bg-cloud hover:text-brand',
+              ]}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <Socials class="hidden xl:flex" />
+      <a href="/games" class="btn btn-primary btn-sm">
+        <Icon name="gamepad" size={18} /> Play
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="grid size-11 place-items-center rounded-xl border-[3px] border-ink bg-white text-ink shadow-[0_3px_0_var(--color-ink)] lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+      >
+        <span class="icon-open"><Icon name="menu" size={22} /></span>
+        <span class="icon-close hidden"><Icon name="close" size={22} /></span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="mx-auto mt-2 hidden max-w-[1240px] overflow-hidden rounded-[22px] border-[3px] border-ink bg-white shadow-[0_5px_0_var(--color-ink)] lg:hidden">
+    <ul class="flex flex-col p-2">
+      {
+        links.map((l, i) => (
+          <li>
+            <a
+              href={l.href}
+              class:list={[
+                'font-display flex items-center justify-between rounded-xl px-4 py-3.5 text-2xl uppercase',
+                isActive(l.href) ? 'bg-brand-soft text-brand' : 'text-ink',
+              ]}
+            >
+              {l.label}
+              <span class:list={['grid size-9 place-items-center rounded-full text-white', ['bg-brand', 'bg-candy', 'bg-grass', 'bg-grape', 'bg-tangerine'][i % 5]]}>
+                <Icon name="arrow-right" size={18} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <Socials class="px-4 pb-4" />
+  </div>
+</header>
+
+<style>
+  .nav-shell {
+    transition: box-shadow 0.3s;
+  }
+</style>
+
+<script>
+  const toggle = document.getElementById('menu-toggle')!;
+  const menu = document.getElementById('mobile-menu')!;
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.classList.toggle('hidden', !open);
+    toggle.querySelector('.icon-open')!.classList.toggle('hidden', open);
+    toggle.querySelector('.icon-close')!.classList.toggle('hidden', !open);
+  });
+</script>

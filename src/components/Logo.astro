@@ -1,0 +1,27 @@
+---
+import studio from '../data/studio.json';
+interface Props {
+  class?: string;
+  tone?: 'dark' | 'light';
+  size?: 'md' | 'lg';
+  compact?: boolean;
+}
+const { class: cls = '', tone = 'dark', size = 'md', compact = false } = Astro.props;
+const box = size === 'lg' ? 'size-16' : 'size-11';
+const text = size === 'lg' ? 'text-4xl' : 'text-[1.45rem]';
+---
+
+<a href="/" class:list={['logo group inline-flex items-center gap-2.5', cls]} aria-label={`${studio.name} ${studio.suffix} — home`}>
+  <svg viewBox="0 0 48 48" class:list={['shrink-0 transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-rotate-12 group-hover:scale-110', box]} aria-hidden="true">
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="#ffd23f" stroke="#1b2a4e" stroke-width="4"></rect>
+    <path d="M15 33V15l18 18V15" fill="none" stroke="#1b2a4e" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+  {
+    !compact && (
+      <span class:list={['font-display leading-none whitespace-nowrap', text, tone === 'dark' ? 'text-ink' : 'text-white']}>
+        {studio.name}
+        <span class:list={['text-brand', tone === 'light' && '!text-sun', size === 'md' && 'hidden sm:inline']}> {studio.suffix}</span>
+      </span>
+    )
+  }
+</a>

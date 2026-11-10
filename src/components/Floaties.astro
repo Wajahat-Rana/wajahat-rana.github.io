@@ -1,0 +1,87 @@
+---
+/** Decorative floating shapes (stars, coins, rings, sparkles) that gently bob. */
+interface Props {
+  /** Pre-made layouts so each section looks a little different. */
+  layout?: 'hero' | 'band' | 'header' | 'corners';
+  class?: string;
+}
+const { layout = 'band', class: cls = '' } = Astro.props;
+
+type Item = { shape: 'star' | 'coin' | 'ring' | 'spark' | 'plus' | 'blob'; x: string; y: string; size: number; color: string; delay: number; dur: number; rot?: number };
+const C = { sun: '#ffd23f', candy: '#ff5d8f', grass: '#3fcf6f', grape: '#7b5cff', white: '#ffffff', sky: '#4cc2ff', tangerine: '#ff9f1c' };
+const layouts: Record<string, Item[]> = {
+  hero: [
+    { shape: 'star', x: '6%', y: '18%', size: 44, color: C.sun, delay: 0, dur: 5, rot: -12 },
+    { shape: 'coin', x: '44%', y: '12%', size: 34, color: C.sun, delay: 1.2, dur: 4.5 },
+    { shape: 'ring', x: '3%', y: '70%', size: 40, color: C.candy, delay: 0.6, dur: 6 },
+    { shape: 'spark', x: '48%', y: '78%', size: 30, color: C.white, delay: 2, dur: 4 },
+    { shape: 'plus', x: '92%', y: '14%', size: 30, color: C.grass, delay: 0.3, dur: 5.5 },
+    { shape: 'star', x: '94%', y: '66%', size: 30, color: C.candy, delay: 1.6, dur: 4.8, rot: 14 },
+  ],
+  band: [
+    { shape: 'star', x: '4%', y: '20%', size: 36, color: C.sun, delay: 0, dur: 5, rot: -10 },
+    { shape: 'ring', x: '92%', y: '18%', size: 34, color: C.white, delay: 0.8, dur: 6 },
+    { shape: 'spark', x: '88%', y: '78%', size: 28, color: C.sun, delay: 1.4, dur: 4.2 },
+    { shape: 'coin', x: '7%', y: '80%', size: 28, color: C.sun, delay: 2, dur: 5.2 },
+  ],
+  header: [
+    { shape: 'star', x: '78%', y: '22%', size: 40, color: C.sun, delay: 0, dur: 5, rot: 12 },
+    { shape: 'ring', x: '90%', y: '62%', size: 34, color: C.candy, delay: 0.7, dur: 6 },
+    { shape: 'plus', x: '68%', y: '70%', size: 26, color: C.white, delay: 1.3, dur: 4.6 },
+    { shape: 'coin', x: '95%', y: '18%', size: 26, color: C.sun, delay: 2, dur: 5 },
+  ],
+  corners: [
+    { shape: 'star', x: '2%', y: '8%', size: 30, color: C.sun, delay: 0, dur: 5 },
+    { shape: 'spark', x: '95%', y: '10%', size: 26, color: C.candy, delay: 1, dur: 4.4 },
+    { shape: 'ring', x: '96%', y: '86%', size: 30, color: C.sky, delay: 0.5, dur: 6 },
+  ],
+};
+const items = layouts[layout];
+
+function svg(shape: Item['shape'], color: string) {
+  const ink = '#1b2a4e';
+  switch (shape) {
+    case 'star':
+      return `<path d="M24 3l6.2 13 14.3 1.8-10.5 9.8 2.7 14.1L24 34.8 11.3 41.7 14 27.6 3.5 17.8 17.8 16z" fill="${color}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`;
+    case 'coin':
+      return `<circle cx="24" cy="24" r="19" fill="${color}" stroke="${ink}" stroke-width="3"/><circle cx="24" cy="24" r="11" fill="none" stroke="${ink}" stroke-width="3" opacity=".35"/>`;
+    case 'ring':
+      return `<circle cx="24" cy="24" r="16" fill="none" stroke="${color}" stroke-width="8"/>`;
+    case 'spark':
+      return `<path d="M24 2c2 12 10 20 22 22-12 2-20 10-22 22-2-12-10-20-22-22 12-2 20-10 22-22z" fill="${color}"/>`;
+    case 'plus':
+      return `<path d="M18 4h12v14h14v12H30v14H18V30H4V18h14z" fill="${color}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`;
+    default:
+      return `<circle cx="24" cy="24" r="20" fill="${color}"/>`;
+  }
+}
+---
+
+<div class:list={['pointer-events-none absolute inset-0 overflow-hidden', cls]} aria-hidden="true">
+  {
+    items.map((it) => (
+      <svg
+        viewBox="0 0 48 48"
+        class="floatie absolute hidden sm:block"
+        style={`left:${it.x};top:${it.y};width:${it.size}px;height:${it.size}px;animation-delay:-${it.delay}s;animation-duration:${it.dur}s;rotate:${it.rot ?? 0}deg`}
+        set:html={svg(it.shape, it.color)}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .floatie {
+    animation: floatie 5s ease-in-out infinite;
+    filter: drop-shadow(0 6px 0 rgb(27 42 78 / 0.15));
+  }
+  @keyframes floatie {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -16px;
+    }
+  }
+</style>

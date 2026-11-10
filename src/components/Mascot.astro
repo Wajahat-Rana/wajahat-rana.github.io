@@ -1,0 +1,160 @@
+---
+/**
+ * The studio mascot: a friendly blob that bobs, blinks, waves,
+ * and follows the cursor with its eyes. Pure SVG + a tiny script.
+ */
+interface Props {
+  class?: string;
+  color?: string;
+}
+const { class: cls = '', color = '#ff5d8f' } = Astro.props;
+---
+
+<div class:list={['mascot select-none', cls]} aria-hidden="true">
+  <svg viewBox="0 0 300 320" class="h-full w-full overflow-visible">
+    <!-- shadow -->
+    <ellipse class="mascot-shadow" cx="150" cy="306" rx="90" ry="12" fill="#1b2a4e" opacity=".18"></ellipse>
+    <g class="mascot-body">
+      <!-- waving arm -->
+      <g class="mascot-arm">
+        <path d="M232 170 q40 -30 46 -78" fill="none" stroke="#1b2a4e" stroke-width="30" stroke-linecap="round"></path>
+        <path d="M232 170 q40 -30 46 -78" fill="none" stroke={color} stroke-width="22" stroke-linecap="round"></path>
+      </g>
+      <!-- other arm -->
+      <path d="M70 200 q-34 10 -44 44" fill="none" stroke="#1b2a4e" stroke-width="30" stroke-linecap="round"></path>
+      <path d="M70 200 q-34 10 -44 44" fill="none" stroke={color} stroke-width="22" stroke-linecap="round"></path>
+      <!-- body -->
+      <path
+        d="M150 40c70 0 112 56 112 140 0 70-42 118-112 118S38 250 38 180C38 96 80 40 150 40z"
+        fill={color}
+        stroke="#1b2a4e"
+        stroke-width="7"
+      ></path>
+      <!-- belly shine -->
+      <ellipse cx="120" cy="100" rx="26" ry="14" fill="#fff" opacity=".35" transform="rotate(-25 120 100)"></ellipse>
+      <!-- cheeks -->
+      <ellipse cx="92" cy="186" rx="16" ry="10" fill="#fff" opacity=".35"></ellipse>
+      <ellipse cx="210" cy="186" rx="16" ry="10" fill="#fff" opacity=".35"></ellipse>
+      <!-- eyes -->
+      <g class="mascot-eyes">
+        <ellipse cx="118" cy="140" rx="24" ry="28" fill="#fff" stroke="#1b2a4e" stroke-width="6"></ellipse>
+        <ellipse cx="184" cy="140" rx="24" ry="28" fill="#fff" stroke="#1b2a4e" stroke-width="6"></ellipse>
+        <g class="mascot-pupils">
+          <circle cx="120" cy="144" r="11" fill="#1b2a4e"></circle>
+          <circle cx="186" cy="144" r="11" fill="#1b2a4e"></circle>
+          <circle cx="124" cy="139" r="4" fill="#fff"></circle>
+          <circle cx="190" cy="139" r="4" fill="#fff"></circle>
+        </g>
+        <g class="mascot-lids" fill={color} stroke="#1b2a4e" stroke-width="6">
+          <ellipse cx="118" cy="140" rx="24" ry="28"></ellipse>
+          <ellipse cx="184" cy="140" rx="24" ry="28"></ellipse>
+        </g>
+      </g>
+      <!-- mouth -->
+      <path d="M128 200 q22 26 46 0" fill="#1b2a4e" stroke="#1b2a4e" stroke-width="6" stroke-linejoin="round"></path>
+      <path d="M140 210 q10 8 22 0" fill="#ff8fb0"></path>
+      <!-- antenna -->
+      <path d="M150 42 q-6 -24 10 -32" fill="none" stroke="#1b2a4e" stroke-width="6" stroke-linecap="round"></path>
+      <circle cx="162" cy="10" r="10" fill="#ffd23f" stroke="#1b2a4e" stroke-width="5"></circle>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .mascot-body {
+    transform-origin: 150px 300px;
+    animation: squish 3.2s ease-in-out infinite;
+  }
+  .mascot-shadow {
+    transform-origin: 150px 306px;
+    animation: shadow 3.2s ease-in-out infinite;
+  }
+  .mascot-arm {
+    transform-origin: 232px 170px;
+    animation: wave 2.4s ease-in-out infinite;
+  }
+  .mascot-lids {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(0);
+    animation: blink 5s infinite;
+  }
+  .mascot-pupils {
+    transition: transform 0.15s ease-out;
+  }
+  @keyframes squish {
+    0%,
+    100% {
+      transform: translateY(0) scale(1, 1);
+    }
+    45% {
+      transform: translateY(-18px) scale(0.97, 1.03);
+    }
+    90% {
+      transform: translateY(0) scale(1.04, 0.96);
+    }
+  }
+  @keyframes shadow {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.18;
+    }
+    45% {
+      transform: scale(0.8);
+      opacity: 0.1;
+    }
+  }
+  @keyframes wave {
+    0%,
+    60%,
+    100% {
+      transform: rotate(0deg);
+    }
+    70% {
+      transform: rotate(-16deg);
+    }
+    80% {
+      transform: rotate(10deg);
+    }
+    90% {
+      transform: rotate(-10deg);
+    }
+  }
+  @keyframes blink {
+    0%,
+    92%,
+    100% {
+      transform: scaleY(0);
+    }
+    95% {
+      transform: scaleY(1);
+    }
+  }
+</style>
+
+<script>
+  // Eyes follow the pointer.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    const mascots = [...document.querySelectorAll<HTMLElement>('.mascot')];
+    addEventListener(
+      'pointermove',
+      (e) => {
+        for (const m of mascots) {
+          const pupils = m.querySelector<SVGGElement>('.mascot-pupils');
+          if (!pupils) continue;
+          const r = m.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height * 0.44;
+          const dx = e.clientX - cx;
+          const dy = e.clientY - cy;
+          const d = Math.hypot(dx, dy) || 1;
+          const k = Math.min(1, d / 300);
+          pupils.style.transform = `translate(${(dx / d) * 9 * k}px, ${(dy / d) * 10 * k}px)`;
+        }
+      },
+      { passive: true },
+    );
+  }
+</script>

@@ -1,0 +1,37 @@
+---
+/** Colourful header band for inner pages. */
+import Wave from './Wave.astro';
+import Floaties from './Floaties.astro';
+import Clouds from './Clouds.astro';
+
+interface Props {
+  kicker?: string;
+  title: string;
+  lead?: string;
+  tone?: 'sky' | 'grape' | 'candy' | 'grass' | 'sun';
+}
+const { kicker, title, lead, tone = 'sky' } = Astro.props;
+const bg = {
+  sky: 'bg-sky-grad',
+  grape: 'bg-[linear-gradient(160deg,#5a3ee0,#7b5cff_55%,#a98bff)]',
+  candy: 'bg-[linear-gradient(160deg,#e83e78,#ff5d8f_55%,#ff8fb0)]',
+  grass: 'bg-[linear-gradient(160deg,#1fa456,#3fcf6f_55%,#7ee69c)]',
+  sun: 'bg-[linear-gradient(160deg,#f5b400,#ffd23f_60%,#ffe27a)]',
+}[tone];
+const dark = tone === 'sun';
+---
+
+<header class:list={['relative isolate -mt-[84px] overflow-hidden pt-[84px]', bg]}>
+  <div class="sunburst absolute top-1/2 left-[82%] -z-10 size-[900px] -translate-x-1/2 -translate-y-1/2"></div>
+  {tone === 'sky' && <Clouds class="-z-10 opacity-55" />}
+  <Floaties layout="header" class="-z-10" />
+  <div class="container-x pt-14 pb-28 sm:pt-20 sm:pb-36">
+    <div class="max-w-2xl" data-reveal>
+      {kicker && <span class="tag-sticker">{kicker}</span>}
+      <h1 class:list={['mt-5 text-5xl sm:text-7xl', dark ? 'text-ink' : 'title-pop']}>{title}</h1>
+      {lead && <p class:list={['mt-5 text-lg font-bold sm:text-xl', dark ? 'text-ink/80' : 'text-shadow-ink text-white']}>{lead}</p>}
+      <slot />
+    </div>
+  </div>
+  <Wave fill="var(--color-mist)" />
+</header>

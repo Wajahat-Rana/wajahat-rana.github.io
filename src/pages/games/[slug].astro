@@ -1,0 +1,331 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PlatformBadges from '../../components/PlatformBadges.astro';
+import Gallery from '../../components/Gallery.astro';
+import YouTube from '../../components/YouTube.astro';
+import QrCode from '../../components/QrCode.astro';
+import GameCard from '../../components/GameCard.astro';
+import Wave from '../../components/Wave.astro';
+import Floaties from '../../components/Floaties.astro';
+import studio from '../../data/studio.json';
+import { getGames, playUrl, apkUrl, formatDate, STATUS_LABELS, PLATFORM_LABELS, type Game } from '../../lib/games';
+import { requireImage, resolveImage, iconOf } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const games = await getGames();
+  return games.map((game) => ({ params: { slug: game.id }, props: { game, all: games } }));
+}
+
+interface Props {
+  game: Game;
+  all: Game[];
+}
+const { game, all } = Astro.props;
+const d = game.data;
+const { Content } = await render(game);
+
+const cover = requireImage(game.filePath, d.cover);
+const logo = resolveImage(game.filePath, d.logo);
+const icon = iconOf(game);
+const shots = d.screenshots.map((s) => requireImage(game.filePath, s));
+const apk = apkUrl(game);
+const apkAbsolute = apk ? new URL(apk, Astro.site).href : undefined;
+const others = all.filter((g) => g.id !== game.id).slice(0, 3);
+const accent = d.accent ?? '#1f8fff';
+
+const storeLinks = [
+  { href: d.links.playStore, label: 'Google Play', icon: 'playstore' },
+  { href: d.links.appStore, label: 'App Store', icon: 'smartphone' },
+  { href: d.links.steam, label: 'Steam', icon: 'monitor' },
+  { href: d.links.itch, label: 'itch.io', icon: 'itch' },
+  { href: d.links.github, label: 'Source on GitHub', icon: 'github' },
+].filter((l) => l.href) as { href: string; label: string; icon: any }[];
+
+const facts = [
+  { label: 'Status', value: STATUS_LABELS[d.status] },
+  { label: 'Release date', value: d.releaseDate ? formatDate(d.releaseDate) : undefined },
+  { label: 'Genre', value: d.genres.join(', ') },
+  { label: 'Platforms', value: d.platforms.map((p) => PLATFORM_LABELS[p] ?? p).join(', ') },
+  { label: 'Engine', value: d.engine },
+  { label: 'Developer', value: `${studio.name} ${studio.suffix}` },
+].filter((f) => f.value) as { label: string; value: string }[];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: d.title,
+  description: d.tagline,
+  url: new URL(`/games/${game.id}`, Astro.site).href,
+  genre: d.genres,
+  gamePlatform: d.platforms.map((p) => PLATFORM_LABELS[p] ?? p),
+  applicationCategory: 'Game',
+  operatingSystem: d.platforms.map((p) => PLATFORM_LABELS[p] ?? p).join(', '),
+  datePublished: d.releaseDate?.toISOString().slice(0, 10),
+  author: { '@type': 'Organization', name: `${studio.name} ${studio.suffix}` },
+  ...(d.trailerYouTubeId
+    ? {
+        trailer: {
+          '@type': 'VideoObject',
+          name: `${d.title} trailer`,
+          embedUrl: `https://www.youtube.com/embed/${d.trailerYouTubeId}`,
+          thumbnailUrl: `https://i.ytimg.com/vi/${d.trailerYouTubeId}/hqdefault.jpg`,
+          uploadDate: d.releaseDate?.toISOString(),
+        },
+      }
+    : {}),
+};
+---
+
+<BaseLayout title={d.title} description={d.tagline} image={cover} jsonLd={jsonLd}>
+  <!-- ============ HERO ============ -->
+  <section id="game-hero" class="relative isolate -mt-[84px] overflow-hidden pt-[84px] text-white" style={`background:${accent}`}>
+    <div class="sunburst absolute top-1/2 left-[70%] -z-10 size-[1100px] -translate-x-1/2 -translate-y-1/2"></div>
+    <Floaties layout="header" class="-z-10" />
+    <div class="container-x grid items-center gap-10 pt-10 pb-32 lg:grid-cols-[1fr_1.1fr] lg:pt-14">
+      <div>
+        <a href="/games" class="font-display inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 tracking-wide text-white uppercase backdrop-blur transition hover:bg-white/30">
+          <Icon name="arrow-left" size={16} /> All games
+        </a>
+        <div class="mt-6 flex items-center gap-4">
+          <Image src={icon} alt="" width={192} height={192} fit="cover" class="size-20 shrink-0 rounded-[22px] border-4 border-white object-cover shadow-[0_6px_0_rgb(27_42_78/0.35)] sm:size-24" />
+          <span class="tag-sticker">{STATUS_LABELS[d.status]}</span>
+        </div>
+        {
+          logo ? (
+            <h1 class="mt-5">
+              <Image src={logo} alt={d.title} width={480} class="h-auto max-h-32 w-auto" />
+            </h1>
+          ) : (
+            <h1 class="title-pop mt-5 text-6xl sm:text-7xl lg:text-8xl">{d.title}</h1>
+          )
+        }
+        <p class="mt-4 max-w-xl text-lg font-bold text-white sm:text-xl">{d.tagline}</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          {
+            d.webgl && (
+              <a href={playUrl(game)} class="btn btn-primary btn-lg">
+                <Icon name="play" size={16} /> Play in browser
+              </a>
+            )
+          }
+          {
+            apk && (
+              <a href={apk} class="btn btn-outline btn-lg" download>
+                <Icon name="download" size={18} /> Download APK
+              </a>
+            )
+          }
+          {
+            storeLinks
+              .filter((l) => l.icon === 'playstore' || l.icon === 'itch')
+              .map((l) => (
+                <a href={l.href} class="btn btn-outline btn-lg" target="_blank" rel="noopener noreferrer">
+                  <Icon name={l.icon} size={18} /> {l.label}
+                </a>
+              ))
+          }
+        </div>
+        <ul class="mt-6 flex flex-wrap gap-2">
+          {[...d.genres, ...d.platforms.map((p) => PLATFORM_LABELS[p] ?? p)].map((x) => (
+            <li class="font-display rounded-full bg-white/20 px-3.5 py-1.5 tracking-wide">{x}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="relative">
+        <div class="rotate-2 overflow-hidden rounded-[32px] border-[6px] border-white shadow-[0_14px_0_-2px_rgb(27_42_78/0.25),0_40px_70px_-25px_rgb(27_42_78/0.6)]" style={`view-transition-name: game-art-${game.id}`}>
+          <Image src={cover} alt={`${d.title} key art`} widths={[640, 960, 1400]} sizes="(min-width: 1024px) 640px, 100vw" class="aspect-[16/10] w-full object-cover" loading="eager" fetchpriority="high" />
+        </div>
+      </div>
+    </div>
+    <Wave fill="var(--color-mist)" />
+  </section>
+
+  <!-- ============ BODY ============ -->
+  <section class="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_340px]">
+    <div class="min-w-0 space-y-14">
+      <article class="prose-site" data-reveal>
+        <Content />
+      </article>
+
+      {
+        d.trailerYouTubeId && (
+          <div data-reveal>
+            <h2 class="section-title mb-6">Trailer</h2>
+            <YouTube id={d.trailerYouTubeId} title={`${d.title} trailer`} />
+          </div>
+        )
+      }
+
+      {
+        shots.length > 0 && (
+          <div>
+            <h2 class="section-title mb-6" data-reveal>
+              Screenshots
+            </h2>
+            <Gallery images={shots} title={d.title} />
+          </div>
+        )
+      }
+
+      {
+        d.controls && (
+          <div class="rounded-[24px] border-[3px] border-dashed border-ink/30 bg-white p-6" data-reveal>
+            <h2 class="kicker">Controls</h2>
+            <p class="mt-2 font-medium text-ink">{d.controls}</p>
+          </div>
+        )
+      }
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+      {
+        apk && (
+          <div class="card overflow-hidden" data-reveal>
+            <div class="rounded-[20px] bg-grass px-6 py-4 text-white">
+              <h2 class="text-2xl !text-white">Get it on Android</h2>
+              <p class="text-xs text-white/70">
+                {[d.apkVersion && `Version ${d.apkVersion}`, d.apkSizeMB && `${d.apkSizeMB} MB`, d.minAndroid && `Android ${d.minAndroid}+`].filter(Boolean).join(' · ')}
+              </p>
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-4">
+                {apkAbsolute && <QrCode value={apkAbsolute} size={104} label={`QR code to download ${d.title} APK`} />}
+                <p class="text-sm text-body">Scan with your phone's camera to download straight to your device.</p>
+              </div>
+              <a href={apk} class="btn btn-primary mt-5 w-full" download>
+                <Icon name="download" size={16} /> Download APK
+              </a>
+              <details class="mt-4 text-sm text-body">
+                <summary class="cursor-pointer font-semibold text-ink">How to install</summary>
+                <ol class="mt-3 list-decimal space-y-1.5 pl-5">
+                  <li>Download the APK on your Android device.</li>
+                  <li>Open it from your notifications or Downloads.</li>
+                  <li>If asked, allow "Install unknown apps" for your browser.</li>
+                  <li>Tap Install, then open and play.</li>
+                </ol>
+              </details>
+              {d.changelog && (
+                <details class="mt-3 text-sm text-body">
+                  <summary class="cursor-pointer font-semibold text-ink">What's new</summary>
+                  <div class="mt-3 leading-relaxed whitespace-pre-line">{d.changelog}</div>
+                </details>
+              )}
+            </div>
+          </div>
+        )
+      }
+
+      <div class="card p-6" data-reveal>
+        <h2 class="text-2xl">Game info</h2>
+        <dl class="mt-4 divide-y divide-line text-sm">
+          {
+            facts.map((f) => (
+              <div class="flex justify-between gap-4 py-3">
+                <dt class="text-muted">{f.label}</dt>
+                <dd class="text-right font-semibold text-ink">{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      {
+        storeLinks.length > 0 && (
+          <div class="card p-6" data-reveal>
+            <h2 class="text-2xl">Links</h2>
+            <ul class="mt-4 space-y-2">
+              {storeLinks.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+                  >
+                    <span class="flex items-center gap-3">
+                      <Icon name={l.icon} size={18} /> {l.label}
+                    </span>
+                    <Icon name="external" size={16} class="text-muted" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+  </section>
+
+  <!-- ============ STICKY ACTION BAR ============ -->
+  {
+    (d.webgl || apk) && (
+      <div id="action-bar" class="pointer-events-none fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-500 ease-[var(--ease-out-expo)]" aria-hidden="true">
+        <div class="pointer-events-auto border-t-[3px] border-ink bg-white shadow-[0_-10px_30px_-15px_rgb(0_0_0/0.25)]">
+          <div class="container-x flex items-center justify-between gap-4 py-3">
+            <div class="flex min-w-0 items-center gap-3">
+              <Image src={icon} alt="" width={96} height={96} fit="cover" class="size-11 shrink-0 rounded-xl object-cover" />
+              <div class="min-w-0">
+                <p class="truncate font-bold text-ink">{d.title}</p>
+                <p class="hidden truncate text-xs text-muted sm:block">{d.tagline}</p>
+              </div>
+            </div>
+            <div class="flex shrink-0 gap-2 pr-14 sm:pr-16">
+              {d.webgl && (
+                <a href={playUrl(game)} class="btn btn-primary btn-sm" tabindex="-1">
+                  <Icon name="play" size={12} /> Play
+                </a>
+              )}
+              {apk && (
+                <a href={apk} class="btn btn-outline btn-sm hidden sm:inline-flex" download tabindex="-1">
+                  <Icon name="download" size={14} /> APK
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  <!-- ============ MORE ============ -->
+  {
+    others.length > 0 && (
+      <section class="pt-4 pb-20">
+        <div class="container-x">
+          <div class="flex items-end justify-between gap-6">
+            <h2 class="section-title" data-reveal>
+              You might also like
+            </h2>
+            <a href="/games" class="btn btn-outline hidden sm:inline-flex" data-reveal>
+              All games
+            </a>
+          </div>
+          <ul class="mt-10 grid grid-cols-1 gap-8 min-[520px]:grid-cols-2 lg:grid-cols-3" data-stagger>
+            {others.map((g) => (
+              <li data-reveal>
+                <GameCard game={g} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<script>
+  const bar = document.getElementById('action-bar');
+  const hero = document.getElementById('game-hero');
+  if (bar && hero) {
+    new IntersectionObserver(([e]) => {
+      const show = !e.isIntersecting;
+      bar.style.translate = show ? '0 0' : '';
+      bar.setAttribute('aria-hidden', String(!show));
+      bar.querySelectorAll('a').forEach((a) => (show ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+    }).observe(hero);
+  }
+</script>

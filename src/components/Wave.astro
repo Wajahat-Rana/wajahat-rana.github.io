@@ -1,0 +1,26 @@
+---
+/**
+ * Wavy section edge. Place at the top or bottom of a section;
+ * `fill` should be the colour of the NEXT/PREVIOUS section it blends into.
+ */
+interface Props {
+  fill: string;
+  position?: 'top' | 'bottom';
+  variant?: 1 | 2;
+  class?: string;
+}
+const { fill, position = 'bottom', variant = 1, class: cls = '' } = Astro.props;
+const paths = {
+  1: 'M0,64 C180,110 360,10 540,40 C720,70 900,120 1080,80 C1260,40 1350,30 1440,50 L1440,120 L0,120 Z',
+  2: 'M0,80 C240,20 420,110 720,70 C1020,30 1200,100 1440,60 L1440,120 L0,120 Z',
+};
+---
+
+<div
+  class:list={['pointer-events-none absolute inset-x-0 z-[1] h-[60px] sm:h-[90px]', position === 'bottom' ? '-bottom-px' : '-top-px rotate-180', cls]}
+  aria-hidden="true"
+>
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none" class="h-full w-full">
+    <path d={paths[variant]} fill={fill}></path>
+  </svg>
+</div>

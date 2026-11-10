@@ -1,0 +1,140 @@
+---
+import GameCard from './GameCard.astro';
+import ComingSoon from './ComingSoon.astro';
+import { PLATFORM_LABELS, type Game } from '../lib/games';
+
+interface Props {
+  games: Game[];
+  filters?: boolean;
+  surprise?: boolean;
+}
+const { games, filters = false, surprise = false } = Astro.props;
+
+const platforms = [...new Set(games.flatMap((g) => g.data.platforms))];
+const genres = [...new Set(games.flatMap((g) => g.data.genres))].sort();
+---
+
+{games.length === 0 ? <ComingSoon /> : (
+<div class="game-grid-root">
+  {
+    (filters || surprise) && (
+      <div class="mb-12 flex flex-col gap-5 md:flex-row md:items-center md:justify-between" data-reveal>
+        {filters && (
+          <div class="pill-toggle" role="group" aria-label="Filter by platform">
+            <button type="button" data-filter-platform="" aria-pressed="true">
+              All
+            </button>
+            {platforms.map((p) => (
+              <button type="button" data-filter-platform={p} aria-pressed="false">
+                {PLATFORM_LABELS[p] ?? p}
+              </button>
+            ))}
+          </div>
+        )}
+        <div class="flex flex-wrap items-center gap-3">
+          {filters && genres.length > 1 && (
+            <label class="flex items-center gap-2">
+              <span class="sr-only">Genre</span>
+              <select class="field !w-48 !py-2.5" data-filter-genre-select>
+                <option value="">All genres</option>
+                {genres.map((g) => (
+                  <option value={g.toLowerCase()}>{g}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {surprise && (
+            <button
+              type="button"
+              class="surprise btn btn-candy"
+              data-games={JSON.stringify(games.map((g) => (g.data.webgl ? `/play/${g.id}` : `/games/${g.id}`)))}
+              title="Take me to a random game"
+            >
+              <span class="dice inline-block text-xl leading-none">🎲</span> Surprise me
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  <ul class="grid grid-cols-1 gap-8 min-[520px]:grid-cols-2 lg:grid-cols-3" data-stagger>
+    {
+      games.map((g, i) => (
+        <li class="game-item" data-reveal data-platforms={g.data.platforms.join(' ')} data-genres={g.data.genres.map((x) => x.toLowerCase()).join('|')}>
+          <GameCard game={g} eager={i < 3} />
+        </li>
+      ))
+    }
+  </ul>
+  {filters && <p class="empty-msg font-display mt-10 hidden text-center text-2xl text-muted" role="status">No games match those filters yet!</p>}
+</div>
+)}
+
+<style>
+  .game-item.is-out {
+    display: none;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.surprise').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const list: string[] = JSON.parse(btn.dataset.games ?? '[]');
+      if (!list.length) return;
+      btn.querySelector('.dice')?.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(720deg) scale(1.4)' }, { transform: 'rotate(720deg)' }], {
+        duration: 650,
+        easing: 'cubic-bezier(.34,1.56,.64,1)',
+      });
+      setTimeout(() => (location.href = list[Math.floor(Math.random() * list.length)]), 600);
+    }),
+  );
+
+  document.querySelectorAll<HTMLElement>('.game-grid-root').forEach((root) => {
+    const items = [...root.querySelectorAll<HTMLElement>('.game-item')];
+    const empty = root.querySelector<HTMLElement>('.empty-msg');
+    const select = root.querySelector('[data-filter-genre-select]') as (HTMLElement & { value: string }) | null;
+    if (!root.querySelector('[data-filter-platform]')) return;
+
+    const params = new URLSearchParams(location.search);
+    const state = { platform: params.get('platform') ?? '', genre: params.get('genre') ?? '' };
+    if (select) select.value = state.genre;
+
+    function apply() {
+      let shown = 0;
+      for (const el of items) {
+        const okP = !state.platform || (el.dataset.platforms ?? '').split(' ').includes(state.platform);
+        const okG = !state.genre || (el.dataset.genres ?? '').split('|').includes(state.genre);
+        const show = okP && okG;
+        el.classList.toggle('is-out', !show);
+        if (show) {
+          shown++;
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+          el.animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+        }
+      }
+      empty?.classList.toggle('hidden', shown > 0);
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-platform]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.filterPlatform === state.platform)),
+      );
+      const url = new URL(location.href);
+      state.platform ? url.searchParams.set('platform', state.platform) : url.searchParams.delete('platform');
+      state.genre ? url.searchParams.set('genre', state.genre) : url.searchParams.delete('genre');
+      history.replaceState(null, '', url);
+    }
+
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter-platform]');
+      if (!btn) return;
+      state.platform = btn.dataset.filterPlatform ?? '';
+      apply();
+    });
+    select?.addEventListener('change', () => {
+      state.genre = select.value;
+      apply();
+    });
+
+    if (state.platform || state.genre) apply();
+  });
+</script>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DevlogCard from '../../components/DevlogCard.astro';
+import { getPosts } from '../../lib/games';
+import studio from '../../data/studio.json';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title="News" description="News, devlogs, behind-the-scenes notes and release announcements from the studio.">
+  <PageHeader tone="candy" kicker="News & devlog" title="Our Latest News" lead={`Updates on our games, behind-the-scenes devlogs and release announcements from ${studio.name}.`}>
+    <a href="/rss.xml" class="btn btn-outline mt-7">Subscribe via RSS</a>
+  </PageHeader>
+
+  <section class="container-x py-14 sm:py-16">
+    {
+      posts.length ? (
+        <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-stagger>
+          {posts.map((p) => (
+            <li data-reveal>
+              <DevlogCard post={p} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-muted">No posts yet. Check back soon.</p>
+      )
+    }
+  </section>
+</BaseLayout>
