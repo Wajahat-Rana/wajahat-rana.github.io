@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	// Worker name -> your free URL becomes https://<name>.<account>.workers.dev
-	"name": "neonforge",
+	"name": "portfolio",
 	"compatibility_date": "2026-11-03",
 	"compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
 	"main": "@astrojs/cloudflare/entrypoints/server",
