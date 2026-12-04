@@ -83,7 +83,7 @@ repo, then works sample-first:
 6. Runs `game:check` and shows the final contact sheet.
 
 The scripts it writes stay in the game repo under `tools/marketing/`, so the art can be re-rendered
-after the game changes. [Dusk Signal](https://github.com/Wajahat-Rana/Dusk-Signal/tree/main/tools/marketing)
+after the game changes. [Dusk Signal](https://github.com/Wajahat-Rana/prototype25/tree/main/tools/marketing)
 is the reference: key art from the game's own renderer, bot-flown stills, and the virtual-clock hover clip.
 
 Without Claude Code, make the same files by hand. Any tool works as long as the sizes, counts and file
@@ -138,5 +138,7 @@ setup 3).
 | Menu or title cut off in the play page | The game's layout doesn't handle short windows; test at 960×540 |
 | `game:check`: accent too light | Pick a darker `accent` (step 3) |
 | Publish refused: storage budget | R2 is near its 8 GB budget; delete old builds or backups in `/admin/files` |
+| Run fails at "Look up the game repo": `Bad credentials (401)` | `GAME_REPOS_TOKEN` holds a wrong value: regenerate the token and update the secret |
+| Run fails at "Look up the game repo": `Not Found (404)` | The token can't see the repo: it must be made by the repo's owner, list the repo under its repository access, and have Contents: Read-only (PUBLISHING.md, one-time setup 3) |
 | Publish refused: slug belongs to another repo | Another game already uses that slug; choose a new one in `game.yml` |
 | Headless renders come out black | See the skill's `references/gotchas.md` (software GL, canvas size limits) |

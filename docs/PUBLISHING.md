@@ -141,9 +141,19 @@ Skip this if you prefer to start the workflow by hand.
 
 ### 3. Private game repos (only if any are private)
 
-The workflow can read public game repos as they are. For private ones, create a
-fine-grained token with **Contents: Read** on those repos, and add it to this repo as
-`GAME_REPOS_TOKEN`.
+The workflow can read public game repos as they are. Private ones need a token:
+
+1. **Sign in as the account that owns the game repos** (Wajahat-Rana). A token made by a
+   collaborator account can't read another account's private repos, however much access
+   that collaborator has.
+2. Create a **fine-grained** token (<https://github.com/settings/personal-access-tokens/new>):
+   name `portfolio-read-games`, expiry about a year, resource owner Wajahat-Rana,
+   **Only select repositories** → the private game repos, **Contents: Read-only** (GitHub
+   adds Metadata: Read-only). Not a classic token: its `repo` scope can write to every repo.
+3. Add it to this repo: `gh secret set GAME_REPOS_TOKEN --repo Wajahat-Rana/Portfolio-Website`,
+   or **Settings → Secrets and variables → Actions**.
+
+For each new private game, edit the token and add the repo to it; the value stays the same.
 
 ## Removing a game
 
