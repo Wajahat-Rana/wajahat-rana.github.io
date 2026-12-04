@@ -13,6 +13,32 @@ Everything runs on free tiers:
 | Contact form *(optional)* | Web3Forms | 250 messages/month |
 | Analytics *(optional)* | Cloudflare Web Analytics | Free, no cookies |
 
+### Staying on the free plan
+
+Only R2 can charge the card on the account: storage past 10 GB-month, or more than
+1M write / 10M read operations a month. Everything else stops at its free limit
+instead of billing.
+
+- **Storage:** every upload through `/admin/files` or the publish pipeline
+  (`docs/PUBLISHING.md`) is refused once the bucket would pass an **8 GB budget**
+  (`src/lib/storage.ts`). A WebGL build is checked as a whole before anything is
+  uploaded or removed. The headroom below 10 GB covers what the check can't
+  see: an upload interrupted by closing the tab keeps its finished parts for up to
+  7 days, until R2 clears them. Uploads made any other way (the Cloudflare dashboard,
+  `wrangler r2 object put`) skip the check, so avoid them.
+- **Reads:** every public R2 read goes through the Worker, one read per request. The
+  Workers Free plan stops at 100k requests a day (visitors see Cloudflare error 1027
+  until midnight UTC), which caps reads at about 3.1M a month, well under 10M.
+- **Write operations** (uploads and listings, billed as Class A) only come from the
+  signed-in `/admin/files` and the publish pipeline. Deletes are free. A weekly game
+  release uses a few hundred.
+- **Images** are optimised at build time (`imageService: 'compile'`), so the paid
+  Cloudflare Images service is never used.
+
+This only holds while the account stays on the **Workers Free** plan. On Workers Paid,
+the request cap becomes a bill. Keep the R2 bucket on the **Standard** storage class,
+because Infrequent Access has no free allowance.
+
 ---
 
 ## How it fits together
@@ -97,14 +123,17 @@ Set these from the CMS under **Studio settings**:
 
 ## Publishing a game
 
+**Automated (recommended):** publish a GitHub release of the game's repo. See
+[docs/PUBLISHING.md](docs/PUBLISHING.md). The steps below are the manual way, through
+the admin pages.
+
 1. **Build it in Unity.** See [docs/UNITY.md](docs/UNITY.md) for WebGL settings.
 2. **Upload big files** at `/admin/files`:
    - **WebGL build:** enter the game slug (e.g. `my-game`) and pick the folder Unity produced.
    - **APK:** enter the slug and version, then pick the `.apk`. Copy the *APK file* path and size it shows.
-   - **Hover clip** *(optional)*: upload a short muted MP4 under *Media* and copy its `/m/...` URL.
-   - **Hero video** *(optional)*: a wide, muted 16:9 trailer loop under *Media*. It plays behind the game's slide in the home page slideshow.
+   - **Hover clip** *(optional)*: upload the 2:3 MP4 under *Media* and copy its path.
 3. **Create the game** in `/admin/` → **Games → New**, using the **same slug** as the title-derived folder name. Fill in:
-   - title, tagline, cover, screenshots and description
+   - title, tagline, icon, cover, poster, screenshots and description, following [docs/ASSET_STANDARD.md](docs/ASSET_STANDARD.md)
    - tick **Has a WebGL build** and/or paste the **APK file** path and size
    - YouTube trailer ID and links
 4. **Save.** The CMS commits to GitHub, and the site redeploys in about a minute.

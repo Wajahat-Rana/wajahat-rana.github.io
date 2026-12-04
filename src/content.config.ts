@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { ORIENTATIONS, PLATFORMS, STATUSES } from './lib/game-fields';
 
 /** Empty strings from the CMS become undefined so `?.` / defaults work naturally. */
 const optionalString = z
@@ -8,9 +9,6 @@ const optionalString = z
   .optional()
   .nullable()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : undefined));
-
-export const PLATFORMS = ['web', 'android', 'ios', 'windows', 'mac', 'linux'] as const;
-export const STATUSES = ['released', 'early-access', 'in-development', 'prototype', 'game-jam'] as const;
 
 const links = z.object({
   playStore: optionalString,
@@ -40,20 +38,21 @@ const games = defineCollection({
     order: z.number().default(100),
     accent: optionalString, // hex colour used for glows on the game page
 
-    // Images live next to index.md; resolved by src/lib/images.ts
-    cover: z.string(),
-    poster: optionalString, // portrait 4:5 art for game cards (falls back to cover)
-    icon: optionalString, // square app icon (falls back to cover)
-    logo: optionalString,
+    // Images live next to index.md; sizes and counts follow docs/ASSET_STANDARD.md
+    icon: z.string(), // square
+    cover: z.string(), // 16:9
+    poster: z.string(), // 2:3, game cards and home hero
+    logo: optionalString, // transparent title logo, replaces the text title on the game page
     screenshots: z.array(z.string()).nullable().default([]).transform((v) => v ?? []),
 
     trailerYouTubeId: optionalString,
-    hoverClip: optionalString, // e.g. /m/<slug>/hover.mp4 (uploaded via /admin/files)
-    heroVideo: optionalString, // wide muted loop for the home hero slide, e.g. /m/<slug>/reel.mp4
+    hoverClip: optionalString, // R2 media path, e.g. <slug>/hover.mp4 (uploaded via /admin/files)
 
-    // WebGL: build uploaded to R2 at games/<slug>/ (index.html at the root)
+    // WebGL: build in R2 at games/<webglBuild>/ (index.html at its root). The publish pipeline sets
+    // webglBuild to "<slug>/<version>" so each release has its own folder; manual uploads use "<slug>".
     webgl: z.boolean().default(false),
-    webglOrientation: z.enum(['landscape', 'portrait']).default('landscape'),
+    webglBuild: optionalString,
+    webglOrientation: z.enum(ORIENTATIONS).default('landscape'),
     controls: optionalString,
 
     // Android APK uploaded to R2 at apks/<slug>/<file>.apk
@@ -64,6 +63,7 @@ const games = defineCollection({
     changelog: optionalString,
 
     links: links.nullish().transform((v) => v ?? links.parse({})),
+    sourceRepo: optionalString, // "owner/repo" that publishes this game (set by the publish pipeline)
   }),
 });
 

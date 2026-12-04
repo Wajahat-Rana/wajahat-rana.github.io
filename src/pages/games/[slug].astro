@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
-import PlatformBadges from '../../components/PlatformBadges.astro';
 import Gallery from '../../components/Gallery.astro';
 import YouTube from '../../components/YouTube.astro';
 import QrCode from '../../components/QrCode.astro';
@@ -12,10 +11,11 @@ import Wave from '../../components/Wave.astro';
 import Floaties from '../../components/Floaties.astro';
 import studio from '../../data/studio.json';
 import { getGames, playUrl, apkUrl, formatDate, STATUS_LABELS, PLATFORM_LABELS, type Game } from '../../lib/games';
-import { requireImage, resolveImage, iconOf } from '../../lib/images';
+import { requireImage, resolveImage, iconOf, screenshotsOf, assertAssetStandard } from '../../lib/images';
 
 export async function getStaticPaths() {
   const games = await getGames();
+  games.filter((g) => !g.data.draft).forEach(assertAssetStandard);
   return games.map((game) => ({ params: { slug: game.id }, props: { game, all: games } }));
 }
 
@@ -30,7 +30,7 @@ const { Content } = await render(game);
 const cover = requireImage(game.filePath, d.cover);
 const logo = resolveImage(game.filePath, d.logo);
 const icon = iconOf(game);
-const shots = d.screenshots.map((s) => requireImage(game.filePath, s));
+const shots = screenshotsOf(game);
 const apk = apkUrl(game);
 const apkAbsolute = apk ? new URL(apk, Astro.site).href : undefined;
 const others = all.filter((g) => g.id !== game.id).slice(0, 3);
@@ -136,7 +136,7 @@ const jsonLd = {
       </div>
       <div class="relative">
         <div class="rotate-2 overflow-hidden rounded-[32px] border-[6px] border-white shadow-[0_14px_0_-2px_rgb(27_42_78/0.25),0_40px_70px_-25px_rgb(27_42_78/0.6)]" style={`view-transition-name: game-art-${game.id}`}>
-          <Image src={cover} alt={`${d.title} key art`} widths={[640, 960, 1400]} sizes="(min-width: 1024px) 640px, 100vw" class="aspect-[16/10] w-full object-cover" loading="eager" fetchpriority="high" />
+          <Image src={cover} alt={`${d.title} key art`} widths={[640, 960, 1400]} sizes="(min-width: 1024px) 640px, 100vw" class="aspect-video w-full object-cover" loading="eager" fetchpriority="high" />
         </div>
       </div>
     </div>
@@ -160,12 +160,13 @@ const jsonLd = {
       }
 
       {
-        shots.length > 0 && (
-          <div>
+        d.screenshots.length > 0 && (
+          <div class="space-y-3">
             <h2 class="section-title mb-6" data-reveal>
               Screenshots
             </h2>
-            <Gallery images={shots} title={d.title} />
+            <Gallery images={shots.landscape} title={d.title} orientation="landscape" />
+            <Gallery images={shots.portrait} title={d.title} orientation="portrait" />
           </div>
         )
       }

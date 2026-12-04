@@ -7,7 +7,7 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { posterOf } from '../lib/images';
-import { STATUS_LABELS, PLATFORM_LABELS, isNew, type Game } from '../lib/games';
+import { STATUS_LABELS, PLATFORM_LABELS, isNew, mediaUrl, type Game } from '../lib/games';
 
 interface Props {
   game: Game;
@@ -17,6 +17,7 @@ interface Props {
 const { game, eager = false, morph = true } = Astro.props;
 const d = game.data;
 const poster = posterOf(game);
+const hoverClip = mediaUrl(d.hoverClip);
 const fresh = isNew(game);
 const badge = fresh ? 'New!' : STATUS_LABELS[d.status];
 const badgeBg = fresh ? 'bg-candy text-white' : d.status === 'released' ? 'bg-grass text-white' : d.status === 'in-development' ? 'bg-sun text-ink' : 'bg-brand text-white';
@@ -25,7 +26,7 @@ const accent = d.accent ?? '#1f8fff';
 ---
 
 <article class="game-card group relative flex h-full flex-col rounded-[28px] border-4 border-white bg-white p-2.5" style={`--accent:${accent}`}>
-  <div class="relative aspect-[4/5] overflow-hidden rounded-[20px]" style={`background:${accent}`}>
+  <div class="relative aspect-[2/3] overflow-hidden rounded-[20px]" style={`background:${accent}`}>
     <div class="absolute inset-0" style={morph ? `view-transition-name: game-art-${game.id}` : undefined}>
       <Image
         src={poster}
@@ -37,10 +38,10 @@ const accent = d.accent ?? '#1f8fff';
       />
     </div>
     {
-      d.hoverClip && (
+      hoverClip && (
         <video
           class="hover-clip absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500"
-          src={d.hoverClip}
+          src={hoverClip}
           muted
           loop
           playsinline

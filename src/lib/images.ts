@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { assetProblems, isPortrait, type Shape } from './asset-standard';
 
 /**
  * The CMS stores images next to each entry as bare filenames ("cover.jpg").
@@ -31,12 +32,36 @@ export function requireImage(filePath: string | undefined, ref: string): ImageMe
   return img;
 }
 
-/** Portrait art for game cards: poster if provided, otherwise the cover. */
-export function posterOf(game: { filePath?: string; data: { poster?: string; cover: string } }): ImageMetadata {
-  return resolveImage(game.filePath, game.data.poster) ?? requireImage(game.filePath, game.data.cover);
+type GameArt = { id: string; filePath?: string; data: { icon: string; cover: string; poster: string; screenshots: string[] } };
+type GameBuild = GameArt & { data: { webgl: boolean; webglOrientation: Shape | 'both' } };
+
+/** 2:3 portrait art for game cards and the home hero. */
+export const posterOf = (game: GameArt) => requireImage(game.filePath, game.data.poster);
+
+/** Square app icon. */
+export const iconOf = (game: GameArt) => requireImage(game.filePath, game.data.icon);
+
+/** Screenshots split by shape, each group in the order the CMS lists them. */
+export function screenshotsOf(game: GameArt) {
+  const shots = game.data.screenshots.map((s) => requireImage(game.filePath, s));
+  return { landscape: shots.filter((s) => !isPortrait(s)), portrait: shots.filter(isPortrait) };
 }
 
-/** Square app icon: icon if provided, otherwise the cover (cropped). */
-export function iconOf(game: { filePath?: string; data: { icon?: string; cover: string } }): ImageMetadata {
-  return resolveImage(game.filePath, game.data.icon) ?? requireImage(game.filePath, game.data.cover);
+function requiredShapes({ data }: GameBuild): Shape[] {
+  if (!data.webgl) return [];
+  return data.webglOrientation === 'both' ? ['landscape', 'portrait'] : [data.webglOrientation];
+}
+
+/** Fails the build when a game's art breaks docs/ASSET_STANDARD.md. */
+export function assertAssetStandard(game: GameBuild) {
+  const named = (name: string) => ({ name, img: requireImage(game.filePath, name) });
+  const problems = assetProblems({
+    icon: named(game.data.icon),
+    cover: named(game.data.cover),
+    poster: named(game.data.poster),
+    screenshots: game.data.screenshots.map(named),
+  }, requiredShapes(game));
+  if (problems.length) {
+    throw new Error(`Game "${game.id}" does not meet docs/ASSET_STANDARD.md:\n  - ${problems.join('\n  - ')}`);
+  }
 }

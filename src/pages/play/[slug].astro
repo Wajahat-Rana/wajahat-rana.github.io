@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { getGames, type Game } from '../../lib/games';
+import { getGames, webglUrl, type Game } from '../../lib/games';
 import { requireImage, iconOf } from '../../lib/images';
 
 export async function getStaticPaths() {
@@ -16,7 +16,7 @@ interface Props {
 const { game } = Astro.props;
 const d = game.data;
 const cover = requireImage(game.filePath, d.cover);
-const portrait = d.webglOrientation === 'portrait';
+const orientation = d.webglOrientation;
 ---
 
 <BaseLayout title={`Play ${d.title}`} description={`Play ${d.title} in your browser. ${d.tagline}`} image={cover} bare>
@@ -34,6 +34,14 @@ const portrait = d.webglOrientation === 'portrait';
         </div>
       </div>
       <div class="flex items-center gap-2">
+        {
+          orientation === 'both' && (
+            <button id="view-toggle" type="button" class="group hidden size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white sm:grid" aria-pressed="false" aria-label="Phone view">
+              <Icon name="smartphone" size={18} class="group-aria-pressed:hidden" />
+              <Icon name="monitor" size={18} class="hidden group-aria-pressed:block" />
+            </button>
+          )
+        }
         <button id="reload" type="button" class="grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white" aria-label="Restart game">
           <Icon name="refresh" size={18} />
         </button>
@@ -45,11 +53,17 @@ const portrait = d.webglOrientation === 'portrait';
 
     <!-- Stage -->
     <div class="relative flex min-h-0 flex-1 items-center justify-center sm:p-4">
-      <div id="stage" class:list={['relative h-full overflow-hidden bg-black sm:rounded-xl', portrait ? 'aspect-[9/16] max-w-full' : 'w-full']}>
+      <div
+        id="stage"
+        class:list={[
+          'relative h-full max-w-full overflow-hidden bg-black sm:rounded-xl',
+          orientation === 'portrait' ? 'aspect-[9/16]' : 'w-full data-[view=phone]:aspect-[9/16] data-[view=phone]:w-auto',
+        ]}
+      >
         <iframe
           id="game-frame"
           title={`${d.title} (WebGL game)`}
-          src={`/g/${game.id}/index.html`}
+          src={webglUrl(game)}
           class="absolute inset-0 h-full w-full border-0"
           allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer"
           allowfullscreen
@@ -67,7 +81,7 @@ const portrait = d.webglOrientation === 'portrait';
       </div>
     </div>
 
-    <div id="mobile-note" class="hidden shrink-0 items-start gap-3 border-t border-white/10 bg-night-2 px-4 py-3 text-xs text-white/70">
+    <div id="mobile-note" data-landscape-only={orientation === 'landscape' ? '' : undefined} class="hidden shrink-0 items-start gap-3 border-t border-white/10 bg-night-2 px-4 py-3 text-xs text-white/70">
       <Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand" />
       <p>
         Browser games run best on desktop.{' '}
@@ -110,10 +124,20 @@ const portrait = d.webglOrientation === 'portrait';
     frame.src = frame.src;
   });
 
-  if (matchMedia('(pointer: coarse)').matches) {
-    const note = document.getElementById('mobile-note')!;
+  // Only landscape-only builds need the desktop hint; portrait and 'both' builds fit phones.
+  const note = document.getElementById('mobile-note')!;
+  if (note.hasAttribute('data-landscape-only') && matchMedia('(pointer: coarse)').matches) {
     note.classList.remove('hidden');
     note.classList.add('flex');
   }
+
+  // 'both' builds: let desktop visitors see the game adapt to a phone-shaped screen.
+  const toggle = document.getElementById('view-toggle');
+  toggle?.addEventListener('click', () => {
+    const phone = stage.dataset.view !== 'phone';
+    if (phone) stage.dataset.view = 'phone';
+    else delete stage.dataset.view;
+    toggle.setAttribute('aria-pressed', String(phone));
+  });
   frame.addEventListener('load', () => frame.contentWindow?.focus());
 </script>

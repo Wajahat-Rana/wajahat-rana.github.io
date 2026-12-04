@@ -46,8 +46,13 @@ export function isNew(g: Game) {
 }
 
 export const playUrl = (g: Game) => `/play/${g.id}`;
+/** The WebGL build's page, served from R2 by src/pages/g. */
+export const webglUrl = (g: Game) => `/g/${g.data.webglBuild ?? g.id}/index.html`;
 export const apkUrl = (g: Game) =>
   g.data.apkFile ? `/dl/${g.data.apkFile.replace(/^\/?(dl\/|apks\/)/, '')}` : undefined;
+/** Accepts "slug/file.mp4", "/m/slug/file.mp4" or "media/slug/file.mp4", as pasted from the file manager. */
+export const mediaUrl = (path: string | undefined) =>
+  path ? `/m/${path.replace(/^\/?(m\/|media\/)/, '')}` : undefined;
 
 export function formatDate(d: Date | null | undefined, opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' }) {
   return d ? d.toLocaleDateString('en-US', { timeZone: 'UTC', ...opts }) : '';

@@ -62,21 +62,25 @@ collections:
       - { name: order, label: Sort order, widget: number, default: 100, value_type: int, hint: 'Lower numbers appear first.' }
       - { name: accent, label: Accent colour, widget: color, required: false, hint: 'Glow colour on the game page.' }
 
-      - { name: cover, label: 'Cover image (16:9)', widget: image }
-      - { name: poster, label: 'Poster (portrait 4:5, optional)', widget: image, required: false, hint: 'Shown on game cards. Falls back to the cover.' }
-      - { name: icon, label: 'App icon (square, optional)', widget: image, required: false, hint: 'Shown in the home page icon row. Falls back to the cover.' }
+      # Sizes and counts: docs/ASSET_STANDARD.md. The build rejects a published game that doesn't match.
+      - { name: icon, label: 'Icon (square, 1024×1024)', widget: image }
+      - { name: cover, label: 'Cover (16:9, 1920×1080)', widget: image }
+      - { name: poster, label: 'Poster (2:3, 800×1200)', widget: image, hint: 'Shown on game cards and the home page.' }
       - { name: logo, label: 'Logo (transparent PNG, optional)', widget: image, required: false }
-      - { name: screenshots, label: Screenshots, widget: image, multiple: true, required: false }
+      - { name: screenshots, label: Screenshots, widget: image, multiple: true, required: false, hint: '4 or 6 landscape (1920×1080) and/or 4 portrait (1080×1920).' }
       - { name: trailerYouTubeId, label: YouTube trailer ID, widget: string, required: false, hint: 'The part after watch?v= in the URL.' }
-      - { name: heroVideo, label: Hero video URL (wide loop), widget: string, required: false, hint: 'Optional muted 16:9 loop for the home page slideshow. Upload in /admin/files → Media.' }
-      - { name: hoverClip, label: Hover clip URL, widget: string, required: false, hint: 'Upload an MP4 in /admin/files → Media, then paste the /m/... URL.' }
+      - { name: hoverClip, label: Hover clip, widget: string, required: false, hint: '2:3 muted MP4 loop, 600×900, max 1 MB. Upload in /admin/files → Media, then paste its path, e.g. my-game/hover.mp4' }
 
       - { name: webgl, label: Has a WebGL build, widget: boolean, default: false, hint: 'Upload the build in /admin/files first.' }
+      - { name: webglBuild, label: WebGL build folder, widget: string, required: false, hint: 'Leave empty for a build uploaded in /admin/files. Set by the publish pipeline.' }
       - name: webglOrientation
         label: WebGL orientation
         widget: select
         default: landscape
-        options: [landscape, portrait]
+        options:
+          - { label: Landscape, value: landscape }
+          - { label: Portrait, value: portrait }
+          - { label: Both (fills any screen), value: both }
       - { name: controls, label: Controls, widget: string, required: false, hint: 'e.g. WASD to move · Space to jump' }
 
       - { name: apkFile, label: APK file, widget: string, required: false, hint: 'Shown after uploading in /admin/files, e.g. my-game/my-game-v1.0.0.apk' }
@@ -97,6 +101,7 @@ collections:
           - { name: steam, label: Steam URL, widget: string, required: false }
           - { name: github, label: GitHub URL, widget: string, required: false }
 
+      - { name: sourceRepo, label: Source repo, widget: hidden, required: false }
       - { name: body, label: Description, widget: markdown }
 
   # ------------------------------------------------------------------ DEVLOG
@@ -151,7 +156,6 @@ collections:
           - { name: founded, label: Year founded, widget: string }
           - { name: location, label: Location, widget: string }
           - { name: email, label: Contact email, widget: string }
-          - { name: heroVideo, label: Home background video URL, widget: string, required: false, hint: 'Optional muted loop, e.g. /m/studio/reel.mp4' }
           - { name: web3formsKey, label: Web3Forms access key, widget: string, required: false, hint: 'Free key from web3forms.com enables the contact form.' }
           - { name: cfAnalyticsToken, label: Cloudflare Web Analytics token, widget: string, required: false }
           - { name: tools, label: Tools & tech, widget: list }

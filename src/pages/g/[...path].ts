@@ -24,7 +24,7 @@ export const GET: APIRoute = async ({ url, request, redirect }) => {
     // build files can be cached for a day.
     cacheControl: isHtml ? 'public, max-age=60' : 'public, max-age=86400',
   });
-  if (res.status === 404 && /^[^/]+\/index\.html$/.test(path)) return missingBuild();
+  if (res.status === 404 && path.endsWith('/index.html')) return missingBuild();
   return res;
 };
 

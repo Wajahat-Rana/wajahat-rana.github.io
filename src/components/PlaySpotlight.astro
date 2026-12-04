@@ -7,8 +7,8 @@ import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import Wave from './Wave.astro';
 import Floaties from './Floaties.astro';
-import { requireImage, iconOf } from '../lib/images';
-import { playUrl, type Game } from '../lib/games';
+import { requireImage, iconOf, screenshotsOf } from '../lib/images';
+import { playUrl, webglUrl, type Game } from '../lib/games';
 
 interface Props {
   game: Game;
@@ -19,8 +19,9 @@ interface Props {
 }
 const { game, next = 'var(--color-cloud)', prev } = Astro.props;
 const d = game.data;
-const cover = requireImage(game.filePath, d.cover);
 const portrait = d.webglOrientation === 'portrait';
+// The frame takes the build's shape, so its preview must be art of the same shape.
+const preview = (portrait && screenshotsOf(game).portrait[0]) || requireImage(game.filePath, d.cover);
 ---
 
 <section class:list={['play-spot relative isolate overflow-hidden bg-sun pb-36', prev ? 'pt-32' : 'pt-16 sm:pt-20']}>
@@ -61,12 +62,12 @@ const portrait = d.webglOrientation === 'portrait';
           'spot-frame relative mx-auto rotate-[1.5deg] overflow-hidden rounded-[32px] border-[6px] border-ink bg-ink shadow-[0_12px_0_var(--color-ink)] transition-[rotate] duration-500 hover:rotate-0',
           portrait ? 'aspect-[9/16] max-h-[640px]' : 'aspect-video w-full',
         ]}
-        data-src={`/g/${game.id}/index.html`}
+        data-src={webglUrl(game)}
         data-play={playUrl(game)}
         data-title={d.title}
       >
         <button type="button" class="spot-start group absolute inset-0 grid place-items-center" aria-label={`Play ${d.title} here`}>
-          <Image src={cover} alt="" widths={[640, 960, 1400]} sizes="(min-width: 1024px) 700px, 100vw" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          <Image src={preview} alt="" widths={portrait ? [360, 720] : [640, 960, 1400]} sizes={portrait ? '360px' : '(min-width: 1024px) 700px, 100vw'} class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
           <span class="absolute inset-0 bg-ink/20"></span>
           <span class="relative flex flex-col items-center gap-4">
             <span class="pulse-ring relative grid size-28 place-items-center rounded-full border-4 border-ink bg-candy text-white shadow-[0_6px_0_var(--color-ink)] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110">

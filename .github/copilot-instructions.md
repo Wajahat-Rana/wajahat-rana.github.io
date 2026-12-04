@@ -21,7 +21,8 @@ Follow **[docs/GO_LIVE_WITH_COPILOT.md](../docs/GO_LIVE_WITH_COPILOT.md)** exact
 
 ## Conventions
 - Read Cloudflare bindings/secrets with `import { env } from 'cloudflare:workers'`.
-- Resolve content images with `resolveImage` / `requireImage` / `posterOf` / `iconOf` from `src/lib/images.ts`.
+- Resolve content images with `resolveImage` / `requireImage` / `posterOf` / `iconOf` / `screenshotsOf` from `src/lib/images.ts`. Game art follows `docs/ASSET_STANDARD.md`, which the build enforces.
+- R2 uploads must go through the storage budget in `src/lib/storage.ts` (R2 is the only part that can bill).
 - Tailwind v4 `translate-*`/`scale-*`/`rotate-*` utilities set the CSS `translate`/`scale`/`rotate` properties. In scripts use `el.style.translate`, not `transform`.
 - Public routes must never serve the `backups/` prefix of the bucket.
 

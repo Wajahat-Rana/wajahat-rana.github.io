@@ -1,5 +1,9 @@
 ---
-/** Screenshot grid with a keyboard-accessible <dialog> lightbox. */
+/**
+ * Screenshot grid with a keyboard-accessible <dialog> lightbox. One instance per
+ * shape: the asset standard fixes each shape's ratio and count, so thumbnails
+ * match their frames exactly (nothing is cropped) and rows are always full.
+ */
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
@@ -7,31 +11,33 @@ import Icon from './Icon.astro';
 interface Props {
   images: ImageMetadata[];
   title: string;
+  orientation: 'landscape' | 'portrait';
 }
-const { images, title } = Astro.props;
+const { images, title, orientation } = Astro.props;
+const portrait = orientation === 'portrait';
 
 const full = await Promise.all(
-  images.map(async (src) => (await getImage({ src, width: 1920, format: 'webp' })).src),
+  images.map(async (src) => (await getImage({ src, width: portrait ? 1080 : 1920, format: 'webp' })).src),
 );
 ---
 
 {
   images.length > 0 && (
     <div class="gallery">
-      <ul class="grid grid-cols-2 gap-3 md:grid-cols-3" data-stagger>
+      <ul class:list={['grid gap-3', portrait ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2']} data-stagger>
         {images.map((src, i) => (
           <li data-reveal>
             <button
               type="button"
-              class="gallery-thumb group relative block aspect-video w-full overflow-hidden rounded-xl bg-cloud"
+              class:list={['gallery-thumb group relative block w-full overflow-hidden rounded-xl bg-cloud', portrait ? 'aspect-[9/16]' : 'aspect-video']}
               data-index={i}
-              aria-label={`Open screenshot ${i + 1} of ${images.length}`}
+              aria-label={`Open ${orientation} screenshot ${i + 1} of ${images.length}`}
             >
               <Image
                 src={src}
-                alt={`${title} screenshot ${i + 1}`}
-                width={640}
-                height={360}
+                alt={`${title} ${orientation} screenshot ${i + 1}`}
+                width={portrait ? 360 : 640}
+                height={portrait ? 640 : 360}
                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <span class="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />

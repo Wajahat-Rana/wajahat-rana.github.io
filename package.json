@@ -13,6 +13,7 @@
     "deploy": "astro build && wrangler deploy",
     "generate-types": "wrangler types",
     "backup:unity": "bash scripts/backup-unity.sh",
+    "game:check": "node scripts/publish/publish.mjs check",
     "astro": "astro"
   },
   "dependencies": {
@@ -32,6 +33,9 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/qrcode": "^1.5.6",
-    "typescript": "^6.0.3"
+    "aws4fetch": "^1.0.20",
+    "image-size": "^2.3.0",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   }
 }

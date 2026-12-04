@@ -122,8 +122,8 @@ the production `ADMIN_PASSWORD`.
 
 ### Hover video or other media
 
-Upload a muted MP4 under **Upload media**, then copy its media path. Short
-5–10 second clips under about 5 MB work best for hover previews.
+Upload a muted MP4 under **Upload media**, then copy its media path. Hover clips
+are 2:3, 4–6 seconds and 1 MB or less (see `docs/ASSET_STANDARD.md`).
 
 ## 6. Add the game to the live site
 
@@ -136,8 +136,8 @@ Create or edit the game and:
 - use the same slug as the upload
 - enable **Has a WebGL build**
 - paste the APK file path, version, and size
-- paste the `/m/...` path into **Hover clip** when applicable
-- select the cover, poster, icon, and screenshots
+- paste the media path into **Hover clip** when applicable
+- select the icon, cover, poster and screenshots (sizes and counts: `docs/ASSET_STANDARD.md`)
 - turn **Hidden (draft)** off
 - save
 

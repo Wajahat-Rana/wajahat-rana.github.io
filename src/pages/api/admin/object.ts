@@ -9,6 +9,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { json, validKey, validPrefix } from '../../../lib/admin-keys';
 import { serveObject, contentInfo } from '../../../lib/r2';
+import { budgetError } from '../../../lib/storage';
 
 export const prerender = false;
 
@@ -16,6 +17,10 @@ export const PUT: APIRoute = async ({ request, url }) => {
   const key = url.searchParams.get('key');
   if (!validKey(key)) return json({ error: 'Invalid key' }, 400);
   if (!request.body) return json({ error: 'Empty body' }, 400);
+  const size = Number(request.headers.get('content-length'));
+  if (!Number.isFinite(size) || size <= 0) return json({ error: 'Missing Content-Length' }, 411);
+  const overBudget = await budgetError(env.BUCKET, size, key);
+  if (overBudget) return json({ error: overBudget }, 507);
   const contentType = url.searchParams.get('type') || contentInfo(key).type;
 
   const obj = await env.BUCKET.put(key, request.body, { httpMetadata: { contentType } });

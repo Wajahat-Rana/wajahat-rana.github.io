@@ -21,6 +21,9 @@ Manage it with `astro dev stop`, `astro dev status` and `astro dev logs`.
 - Pages are prerendered. Only R2 streaming routes (`src/pages/g|dl|m`) and the admin (`src/pages/admin/{login,files}.astro`, `src/pages/api/admin/*`) use `export const prerender = false`.
 - Read bindings and secrets with `import { env } from 'cloudflare:workers'` (not `Astro.locals.runtime`).
 - Content images sit next to each entry and are referenced by bare filename. Resolve them with `resolveImage`/`requireImage` from `src/lib/images.ts`.
+- Game art follows `docs/ASSET_STANDARD.md` (fixed shapes and counts), which the build checks through `src/lib/asset-standard.ts`. Layouts rely on those shapes: change both together.
+- Games are normally published by `.github/workflows/publish-game.yml` + `scripts/publish/` (docs/PUBLISHING.md). The pipeline imports `src/lib/asset-standard.ts`, `game-fields.ts` and `storage.ts` with Node's type stripping, so those files must stay erasable TypeScript (no enums, namespaces or parameter properties) with no Astro runtime imports.
+- R2 is the only service that can bill. Every admin upload goes through the storage budget in `src/lib/storage.ts`. Never add a public route that writes to R2, or one that does more than one R2 read per request.
 - The content schema is in `src/content.config.ts`, and the CMS fields are in `public/admin/config.yml`. Keep the two in sync.
 - Admin API keys must stay within `games/ apks/ media/ backups/` (`src/lib/admin-keys.ts`). Public routes must never serve `backups/`.
 - Tailwind v4 `translate-*` / `scale-*` utilities use the CSS `translate` / `scale` properties, not `transform`. Scripts that toggle position must set `el.style.translate`, not `el.style.transform`.

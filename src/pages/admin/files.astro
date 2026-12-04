@@ -21,7 +21,7 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
     </div>
     <div class="card w-full p-5 md:w-80" id="usage">
       <div class="flex items-baseline justify-between text-sm">
-        <span class="text-muted">R2 storage (free 10 GB)</span>
+        <span class="text-muted">R2 storage (budget, free tier is 10 GB)</span>
         <span id="usage-total" class="font-semibold text-ink">…</span>
       </div>
       <div class="mt-3 h-2 overflow-hidden rounded-full bg-mist">
@@ -205,7 +205,7 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
 </style>
 
 <script>
-  import { uploadFile, apiDelete, apiList, formatBytes, mapLimit } from '../../scripts/admin-upload';
+  import { uploadFile, apiDelete, apiList, checkBudget, formatBytes, mapLimit } from '../../scripts/admin-upload';
 
   // ---------- helpers ----------
   const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -273,11 +273,14 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
       if (!files.some((f) => rel(f) === 'index.html')) {
         throw new Error('No index.html at the top of that folder. Pick the folder Unity built (it contains index.html and Build/).');
       }
-      if (fd.get('replace')) {
+      const total = files.reduce((s, f) => s + f.size, 0);
+      const replace = Boolean(fd.get('replace'));
+      // Check the whole build first: a refusal halfway through would leave the live game broken.
+      await checkBudget(total, replace ? `games/${slug}/` : undefined);
+      if (replace) {
         j.progress(0, 1, 'Removing previous build…');
         await apiDelete({ prefix: `games/${slug}/` });
       }
-      const total = files.reduce((s, f) => s + f.size, 0);
       const done = new Map<File, number>();
       let count = 0;
       await mapLimit(files, 4, async (f) => {
@@ -362,11 +365,9 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
   async function refreshUsage() {
     try {
       const res = await fetch('/api/admin/list?usage=1');
-      const { usage } = (await res.json()) as { usage: Record<string, { bytes: number; files: number }> };
-      const total = Object.values(usage).reduce((s, u) => s + u.bytes, 0);
-      const limit = 10 * 1024 ** 3;
-      document.getElementById('usage-total')!.textContent = `${formatBytes(total)} / 10 GB`;
-      document.getElementById('usage-bar')!.style.width = `${Math.min(100, (total / limit) * 100)}%`;
+      const { usage, total, budget } = (await res.json()) as { usage: Record<string, { bytes: number; files: number }>; total: number; budget: number };
+      document.getElementById('usage-total')!.textContent = `${formatBytes(total)} / ${formatBytes(budget)}`;
+      document.getElementById('usage-bar')!.style.width = `${Math.min(100, (total / budget) * 100)}%`;
       document.getElementById('usage-list')!.innerHTML = Object.entries(usage)
         .map(([k, u]) => `<li class="flex justify-between"><span>${k}</span><span>${formatBytes(u.bytes)}</span></li>`)
         .join('');

@@ -26,3 +26,7 @@ pnpm-debug.log*
 # Cloudflare / wrangler
 .dev.vars
 .wrangler/
+
+# publish pipeline working folders (scripts/publish)
+.game/
+.release/
