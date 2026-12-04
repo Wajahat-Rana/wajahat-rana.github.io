@@ -42,12 +42,19 @@ jobs:
           [[ "$GAME_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "::error::Bad repo '$GAME_REPO'"; exit 1; }
           [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+[A-Za-z0-9.-]*$ ]] || { echo "::error::Bad tag '$TAG'"; exit 1; }
 
+      # The ID owns the game's slug and survives renames and transfers; an old name resolves to the current one.
+      - name: Look up the game repo
+        run: |
+          info=$(gh api "repos/$GAME_REPO" --jq '"\(.id) \(.full_name)"')
+          echo "GAME_REPO_ID=${info%% *}" >> "$GITHUB_ENV"
+          echo "GAME_REPO_NAME=${info#* }" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - name: Check out the game's portfolio folder
         uses: actions/checkout@v4
         with:
-          repository: ${{ env.GAME_REPO }}
+          repository: ${{ env.GAME_REPO_NAME }}
           ref: ${{ env.TAG }}
           token: ${{ env.GH_TOKEN }}
           path: .game
@@ -62,11 +69,11 @@ jobs:
 
       - name: Download the release's WebGL zip and APK
         run: |
-          gh release download "$TAG" --repo "$GAME_REPO" --dir .release --pattern '*.zip' --pattern '*.apk'
+          gh release download "$TAG" --repo "$GAME_REPO_NAME" --dir .release --pattern '*.zip' --pattern '*.apk'
           ls -la .release
 
       - name: Write the game's page
-        run: node scripts/publish/publish.mjs stage --game .game --release .release --tag "$TAG" --site . --repo "$GAME_REPO"
+        run: node scripts/publish/publish.mjs stage --game .game --release .release --tag "$TAG" --site . --repo "$GAME_REPO_NAME" --repo-id "$GAME_REPO_ID"
 
       - name: Build the site with it
         run: npm run build
@@ -84,6 +91,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/content/games
           if git diff --cached --quiet; then echo "No page changes."; exit 0; fi
-          git commit -m "Publish $GAME_REPO $TAG"
+          git commit -m "Publish $GAME_REPO_NAME $TAG"
           git pull --rebase
           git push

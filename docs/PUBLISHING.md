@@ -4,6 +4,9 @@ A game is published from its own repo. Its `portfolio/` folder holds the art and
 and a GitHub release holds the builds. The **Publish game** workflow in this repo turns
 them into a game page plus files in R2, and Cloudflare deploys the result.
 
+New to this? [SHOWCASE_GUIDE.md](SHOWCASE_GUIDE.md) covers the whole path, from setting up a computer
+to a live page, including making the assets.
+
 ```
 game repo                             this repo (Publish game workflow)
 ├─ portfolio/   art + game.yml   ──►  1. check against docs/ASSET_STANDARD.md
@@ -42,8 +45,9 @@ live site. Re-run it from there once the problem is fixed.
 - **The page follows `game.yml`:** each release rewrites the game's page from `portfolio/`,
   replacing edits made in the CMS. Two things carry over: a game hidden in the CMS stays
   hidden, and the first release date stays unless `game.yml` sets `releaseDate`.
-- **One repo per slug:** a slug belongs to the repo that first published it. Another repo
-  using the same slug is refused.
+- **One repo per slug:** a slug belongs to the repo that first published it, matched by
+  GitHub's repo ID. Renaming the repo or moving it to another account keeps the slug; another
+  repo using the same slug is refused.
 - **Builds:** a release needs a WebGL zip or an APK, and no single file may be over 512 MB.
 - **Queue:** one publish runs at a time. If two more releases arrive during a run, GitHub
   keeps only the newest waiting one: re-run the other from the Actions tab.
@@ -85,7 +89,7 @@ releaseDate: 2026-12-04       # default: the first release's date
 engine: Unity 6               # default: Unity
 featured: false               # pins it first on the home page
 order: 100                    # lower comes first
-accent: '#1f8fff'             # glow colour on the game page
+accent: '#1f8fff'             # game page header background, under white text: mid-to-dark (contrast ≥ 3:1)
 platforms: [ios]              # only platforms the release can't show; web and android are added from the builds
 minAndroid: '7.0'
 changelog: Fixed the jump on small phones.

@@ -60,7 +60,7 @@ collections:
       - { name: draft, label: Hidden (draft), widget: boolean, default: false, hint: 'Hidden games are not shown on the live site. Turn this off to publish.' }
       - { name: featured, label: Featured on home page, widget: boolean, default: false }
       - { name: order, label: Sort order, widget: number, default: 100, value_type: int, hint: 'Lower numbers appear first.' }
-      - { name: accent, label: Accent colour, widget: color, required: false, hint: 'Glow colour on the game page.' }
+      - { name: accent, label: Accent colour, widget: color, required: false, hint: 'Background of the game page header, under white text: pick a mid-to-dark colour.' }
 
       # Sizes and counts: docs/ASSET_STANDARD.md. The build rejects a published game that doesn't match.
       - { name: icon, label: 'Icon (square, 1024×1024)', widget: image }
@@ -102,6 +102,7 @@ collections:
           - { name: github, label: GitHub URL, widget: string, required: false }
 
       - { name: sourceRepo, label: Source repo, widget: hidden, required: false }
+      - { name: sourceRepoId, label: Source repo ID, widget: hidden, required: false }
       - { name: body, label: Description, widget: markdown }
 
   # ------------------------------------------------------------------ DEVLOG

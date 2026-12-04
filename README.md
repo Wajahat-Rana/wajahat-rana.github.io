@@ -123,8 +123,9 @@ Set these from the CMS under **Studio settings**:
 
 ## Publishing a game
 
-**Automated (recommended):** publish a GitHub release of the game's repo. See
-[docs/PUBLISHING.md](docs/PUBLISHING.md). The steps below are the manual way, through
+**Automated (recommended):** publish a GitHub release of the game's repo. Start with
+[docs/SHOWCASE_GUIDE.md](docs/SHOWCASE_GUIDE.md), the whole path from a game repo to a live page on any
+computer; [docs/PUBLISHING.md](docs/PUBLISHING.md) has the publishing details. The steps below are the manual way, through
 the admin pages.
 
 1. **Build it in Unity.** See [docs/UNITY.md](docs/UNITY.md) for WebGL settings.

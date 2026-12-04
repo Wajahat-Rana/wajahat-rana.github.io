@@ -63,7 +63,9 @@ const games = defineCollection({
     changelog: optionalString,
 
     links: links.nullish().transform((v) => v ?? links.parse({})),
-    sourceRepo: optionalString, // "owner/repo" that publishes this game (set by the publish pipeline)
+    // Set by the publish pipeline. The ID owns the slug: it survives renames and transfers; the name is informational.
+    sourceRepo: optionalString,
+    sourceRepoId: z.number().int().optional().nullable(),
   }),
 });
 

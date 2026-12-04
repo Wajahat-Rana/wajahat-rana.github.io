@@ -10,7 +10,7 @@ import { join, relative } from 'node:path';
 import { imageSize } from 'image-size';
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
-import { assetProblems, FILE_LIMITS, isPortrait } from '../../src/lib/asset-standard.ts';
+import { assetProblems, contrastWithWhite, FILE_LIMITS, isPortrait, MIN_ACCENT_CONTRAST } from '../../src/lib/asset-standard.ts';
 import { ORIENTATIONS, PLATFORMS, STATUSES } from '../../src/lib/game-fields.ts';
 
 const url = z.url().optional();
@@ -28,7 +28,15 @@ const GameYml = z.strictObject({
   engine: z.string().default('Unity'),
   featured: z.boolean().default(false),
   order: z.number().int().default(100),
-  accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'a hex colour like #1f8fff').optional(),
+  accent: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'a hex colour like #1f8fff')
+    .refine((hex) => contrastWithWhite(hex) >= MIN_ACCENT_CONTRAST, {
+      error: (issue) =>
+        `${issue.input} is too light for the page header's white text (contrast ${contrastWithWhite(String(issue.input)).toFixed(1)}:1, ` +
+        `needs ${MIN_ACCENT_CONTRAST}:1). Pick a darker colour.`,
+    })
+    .optional(),
   webglOrientation: z.enum(ORIENTATIONS).optional(),
   controls: z.string().optional(),
   minAndroid: z.string().optional(),

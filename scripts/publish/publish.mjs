@@ -3,7 +3,8 @@
  * Publishes a game from its repo's portfolio/ folder and release builds. See docs/PUBLISHING.md.
  *
  *   check  --game <dir> [--release <dir>]                                 validate only
- *   stage  --game <dir> --release <dir> --tag <t> --site <dir> --repo <r>  write src/content/games/<slug>/
+ *   stage  --game <dir> --release <dir> --tag <t> --site <dir> --repo <r> --repo-id <n>
+ *                                                                         write src/content/games/<slug>/
  *   upload --game <dir> --release <dir> --tag <t> --site <dir>             upload this release to R2
  *
  * Each release's files have their own keys (games/<slug>/<version>/, versioned APK and hover
@@ -21,16 +22,16 @@ import { r2FromEnv } from './r2.mjs';
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: Object.fromEntries(['game', 'release', 'tag', 'site', 'repo'].map((k) => [k, { type: 'string' }])),
+  options: Object.fromEntries(['game', 'release', 'tag', 'site', 'repo', 'repo-id'].map((k) => [k, { type: 'string' }])),
 });
 const [command] = positionals;
 const required = {
   check: ['game'],
-  stage: ['game', 'release', 'tag', 'site', 'repo'],
+  stage: ['game', 'release', 'tag', 'site', 'repo', 'repo-id'],
   upload: ['game', 'release', 'tag', 'site'],
 }[command];
 if (!required || required.some((k) => !values[k])) {
-  console.error('Usage: publish.mjs check|stage|upload --game <dir> [--release <dir>] [--tag <t>] [--site <dir>] [--repo <owner/name>]');
+  console.error('Usage: publish.mjs check|stage|upload --game <dir> [--release <dir>] [--tag <t>] [--site <dir>] [--repo <owner/name> --repo-id <n>]');
   process.exit(2);
 }
 
@@ -40,7 +41,7 @@ class BudgetError extends Error {}
 try {
   const game = await loadGame(values.game, values.release);
   if (command === 'check') report(game);
-  if (command === 'stage') await stage(game, releaseOf(game, values.tag), values.site, values.repo);
+  if (command === 'stage') await stage(game, releaseOf(game, values.tag), values.site, { name: values.repo, id: repoId(values['repo-id']) });
   if (command === 'upload') await upload(game, releaseOf(game, values.tag), values.site);
 } catch (err) {
   console.error(err instanceof GameError || err instanceof BudgetError ? err.message : err);
@@ -83,11 +84,14 @@ function livePage(siteDir, slug) {
   }
 }
 
-/** Replaces the game's folder in the site with what this release describes. */
+/**
+ * Replaces the game's folder in the site with what this release describes. A slug belongs to the repo
+ * that first published it, matched by GitHub's repo ID so renaming or transferring the repo keeps it.
+ */
 async function stage(game, release, siteDir, repo) {
   const { meta, images } = game;
   const live = livePage(siteDir, meta.slug);
-  if (live?.sourceRepo && live.sourceRepo !== repo) {
+  if (live?.sourceRepoId && live.sourceRepoId !== repo.id) {
     throw new GameError([`The slug "${meta.slug}" belongs to ${live.sourceRepo}. Choose another slug in game.yml.`]);
   }
 
@@ -131,7 +135,8 @@ async function stage(game, release, siteDir, repo) {
     minAndroid: meta.minAndroid,
     changelog: meta.changelog,
     links: Object.keys(meta.links).length ? meta.links : undefined,
-    sourceRepo: repo,
+    sourceRepo: repo.name,
+    sourceRepoId: repo.id,
   };
   const defined = Object.fromEntries(Object.entries(frontmatter).filter(([, v]) => v !== undefined));
   await writeFile(join(folder, 'index.md'), `---\n${stringify(defined)}---\n\n${meta.description.trim()}\n`);
@@ -176,6 +181,12 @@ async function upload(game, release, siteDir) {
 }
 
 // Function declarations: they are hoisted above the top-level await that uses them.
+function repoId(value) {
+  const id = Number(value);
+  if (!Number.isSafeInteger(id) || id <= 0) throw new GameError([`--repo-id must be a GitHub repo ID, got "${value}".`]);
+  return id;
+}
+
 function stripMedia(path) {
   return path?.replace(/^\/?(m\/|media\/)/, '');
 }
