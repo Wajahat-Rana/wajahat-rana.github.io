@@ -1,0 +1,1 @@
+import{i as e,n as t,p as n,r}from"./pixi-CBiKgy7X.js";n.add(t,e),n.add(r);

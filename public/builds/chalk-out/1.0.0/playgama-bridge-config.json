@@ -1,0 +1,23 @@
+{
+  "advertisement": {
+    "interstitial": {
+      "placementFallback": "level_end",
+      "placements": [
+        {
+          "id": "level_end"
+        }
+      ]
+    },
+    "rewarded": {
+      "placementFallback": "extra_hints",
+      "placements": [
+        {
+          "id": "extra_hints"
+        },
+        {
+          "id": "continue"
+        }
+      ]
+    }
+  }
+}
