@@ -45,14 +45,8 @@ export function isNew(g: Game) {
   return age >= 0 && age < 120 * 86400_000;
 }
 
-export const playUrl = (g: Game) => `/play/${g.id}`;
-/** The WebGL build's page, served from R2 by src/pages/g. */
-export const webglUrl = (g: Game) => `/g/${g.data.webglBuild ?? g.id}/index.html`;
-export const apkUrl = (g: Game) =>
-  g.data.apkFile ? `/dl/${g.data.apkFile.replace(/^\/?(dl\/|apks\/)/, '')}` : undefined;
-/** Accepts "slug/file.mp4", "/m/slug/file.mp4" or "media/slug/file.mp4", as pasted from the file manager. */
-export const mediaUrl = (path: string | undefined) =>
-  path ? `/m/${path.replace(/^\/?(m\/|media\/)/, '')}` : undefined;
+export const gameUrl = (g: Game) => `/games/${g.id}/`;
+export const playUrl = (g: Game) => `/play/${g.id}/`;
 
 export function formatDate(d: Date | null | undefined, opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' }) {
   return d ? d.toLocaleDateString('en-US', { timeZone: 'UTC', ...opts }) : '';
@@ -72,7 +66,7 @@ export function studioStats(games: Game[], founded: string) {
   return [
     { label: 'Games made', value: games.length },
     { label: 'Play in browser', value: games.filter((g) => g.data.webgl).length },
-    { label: 'On Android', value: games.filter((g) => g.data.apkFile || g.data.platforms.includes('android')).length },
+    { label: 'On Android', value: games.filter((g) => g.data.apkUrl || g.data.platforms.includes('android')).length },
     { label: 'Years of fun', value: `${years}+` },
   ];
 }

@@ -9,7 +9,7 @@ import Icon from './Icon.astro';
 import Floaties from './Floaties.astro';
 import Wave from './Wave.astro';
 import { requireImage, iconOf } from '../lib/images';
-import { playUrl, apkUrl, PLATFORM_LABELS, type Game } from '../lib/games';
+import { gameUrl, playUrl, PLATFORM_LABELS, type Game } from '../lib/games';
 
 interface Props {
   games: Game[];
@@ -60,17 +60,17 @@ const colorOf = (g: Game, i: number) => g.data.accent ?? palette[i % palette.len
                         <Icon name="play" size={16} /> Play now
                       </a>
                     )}
-                    {apkUrl(g) && (
-                      <a href={apkUrl(g)} class="btn btn-outline btn-lg" download>
+                    {g.data.apkUrl && (
+                      <a href={g.data.apkUrl} class="btn btn-outline btn-lg" download>
                         <Icon name="download" size={18} /> APK
                       </a>
                     )}
-                    <a href={`/games/${g.id}`} class="btn btn-ghost-light btn-lg">
+                    <a href={gameUrl(g)} class="btn btn-ghost-light btn-lg">
                       Discover <Icon name="arrow-right" size={18} />
                     </a>
                   </div>
                 </div>
-                <a href={`/games/${g.id}`} class="world-art relative block" aria-label={`${g.data.title} details`} tabindex="-1">
+                <a href={gameUrl(g)} class="world-art relative block" aria-label={`${g.data.title} details`} tabindex="-1">
                   <div class="overflow-hidden rounded-[30px] border-[6px] border-white shadow-[0_14px_0_-2px_rgb(27_42_78/0.25),0_40px_70px_-25px_rgb(27_42_78/0.6)]">
                     <Image src={cover} alt={`${g.data.title} artwork`} widths={[640, 960, 1400]} sizes="(min-width: 1024px) 640px, 100vw" class="aspect-video w-full object-cover" />
                   </div>

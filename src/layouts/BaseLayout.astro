@@ -118,16 +118,5 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
       import '../scripts/easter-egg';
       document.documentElement.dataset.motionReady = '1';
     </script>
-
-    {
-      studio.cfAnalyticsToken && (
-        <script
-          is:inline
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon={JSON.stringify({ token: studio.cfAnalyticsToken })}
-        />
-      )
-    }
   </body>
 </html>

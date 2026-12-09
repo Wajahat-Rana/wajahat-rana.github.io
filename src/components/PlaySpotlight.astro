@@ -8,7 +8,7 @@ import Icon from './Icon.astro';
 import Wave from './Wave.astro';
 import Floaties from './Floaties.astro';
 import { requireImage, iconOf, screenshotsOf } from '../lib/images';
-import { playUrl, webglUrl, type Game } from '../lib/games';
+import { gameUrl, playUrl, type Game } from '../lib/games';
 
 interface Props {
   game: Game;
@@ -52,7 +52,7 @@ const preview = (portrait && screenshotsOf(game).portrait[0]) || requireImage(ga
         <a href={playUrl(game)} class="btn btn-blue">
           <Icon name="maximize" size={16} /> Full screen
         </a>
-        <a href={`/games/${game.id}`} class="btn btn-outline">Game details</a>
+        <a href={gameUrl(game)} class="btn btn-outline">Game details</a>
       </div>
     </div>
 
@@ -62,7 +62,7 @@ const preview = (portrait && screenshotsOf(game).portrait[0]) || requireImage(ga
           'spot-frame relative mx-auto rotate-[1.5deg] overflow-hidden rounded-[32px] border-[6px] border-ink bg-ink shadow-[0_12px_0_var(--color-ink)] transition-[rotate] duration-500 hover:rotate-0',
           portrait ? 'aspect-[9/16] max-h-[640px]' : 'aspect-video w-full',
         ]}
-        data-src={webglUrl(game)}
+        data-src={game.data.webgl}
         data-play={playUrl(game)}
         data-title={d.title}
       >

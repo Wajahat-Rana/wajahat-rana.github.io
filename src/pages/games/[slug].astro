@@ -10,7 +10,7 @@ import GameCard from '../../components/GameCard.astro';
 import Wave from '../../components/Wave.astro';
 import Floaties from '../../components/Floaties.astro';
 import studio from '../../data/studio.json';
-import { getGames, playUrl, apkUrl, formatDate, STATUS_LABELS, PLATFORM_LABELS, type Game } from '../../lib/games';
+import { getGames, gameUrl, playUrl, formatDate, STATUS_LABELS, PLATFORM_LABELS, type Game } from '../../lib/games';
 import { requireImage, resolveImage, iconOf, screenshotsOf, assertAssetStandard } from '../../lib/images';
 
 export async function getStaticPaths() {
@@ -31,8 +31,7 @@ const cover = requireImage(game.filePath, d.cover);
 const logo = resolveImage(game.filePath, d.logo);
 const icon = iconOf(game);
 const shots = screenshotsOf(game);
-const apk = apkUrl(game);
-const apkAbsolute = apk ? new URL(apk, Astro.site).href : undefined;
+const apk = d.apkUrl;
 const others = all.filter((g) => g.id !== game.id).slice(0, 3);
 const accent = d.accent ?? '#1f8fff';
 
@@ -58,7 +57,7 @@ const jsonLd = {
   '@type': 'VideoGame',
   name: d.title,
   description: d.tagline,
-  url: new URL(`/games/${game.id}`, Astro.site).href,
+  url: new URL(gameUrl(game), Astro.site).href,
   genre: d.genres,
   gamePlatform: d.platforms.map((p) => PLATFORM_LABELS[p] ?? p),
   applicationCategory: 'Game',
@@ -86,7 +85,7 @@ const jsonLd = {
     <Floaties layout="header" class="-z-10" />
     <div class="container-x grid items-center gap-10 pt-10 pb-32 lg:grid-cols-[1fr_1.1fr] lg:pt-14">
       <div>
-        <a href="/games" class="font-display inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 tracking-wide text-white uppercase backdrop-blur transition hover:bg-white/30">
+        <a href="/games/" class="font-display inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 tracking-wide text-white uppercase backdrop-blur transition hover:bg-white/30">
           <Icon name="arrow-left" size={16} /> All games
         </a>
         <div class="mt-6 flex items-center gap-4">
@@ -194,7 +193,7 @@ const jsonLd = {
             </div>
             <div class="p-6">
               <div class="flex items-center gap-4">
-                {apkAbsolute && <QrCode value={apkAbsolute} size={104} label={`QR code to download ${d.title} APK`} />}
+                <QrCode value={apk} size={104} label={`QR code to download ${d.title} APK`} />
                 <p class="text-sm text-body">Scan with your phone's camera to download straight to your device.</p>
               </div>
               <a href={apk} class="btn btn-primary mt-5 w-full" download>
@@ -301,7 +300,7 @@ const jsonLd = {
             <h2 class="section-title" data-reveal>
               You might also like
             </h2>
-            <a href="/games" class="btn btn-outline hidden sm:inline-flex" data-reveal>
+            <a href="/games/" class="btn btn-outline hidden sm:inline-flex" data-reveal>
               All games
             </a>
           </div>

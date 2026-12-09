@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { ORIENTATIONS, PLATFORMS, STATUSES } from './lib/game-fields';
 
-/** Empty strings from the CMS become undefined so `?.` / defaults work naturally. */
+/** Empty strings become undefined so `?.` / defaults work naturally. */
 const optionalString = z
   .string()
   .optional()
@@ -46,17 +46,15 @@ const games = defineCollection({
     screenshots: z.array(z.string()).nullable().default([]).transform((v) => v ?? []),
 
     trailerYouTubeId: optionalString,
-    hoverClip: optionalString, // R2 media path, e.g. <slug>/hover-1.0.0.mp4
-
-    // WebGL: build in R2 at games/<webglBuild>/ (index.html at its root), "<slug>/<version>",
-    // so each version has its own folder.
-    webgl: z.boolean().default(false),
-    webglBuild: optionalString,
+    // Written by scripts/publish. Site paths under public/builds/<slug>/, one folder per version so
+    // a cached page never mixes two builds.
+    hoverClip: optionalString, // e.g. /builds/<slug>/hover-1.0.0.mp4
+    webgl: optionalString, // the build's index.html, e.g. /builds/<slug>/1.0.0/index.html
     webglOrientation: z.enum(ORIENTATIONS).default('landscape'),
     controls: optionalString,
 
-    // Android APK uploaded to R2 at apks/<slug>/<file>.apk
-    apkFile: optionalString,
+    // Download URL of the APK, attached to a GitHub release of this repo
+    apkUrl: optionalString,
     apkSizeMB: z.number().optional().nullable(),
     minAndroid: optionalString,
     changelog: optionalString,

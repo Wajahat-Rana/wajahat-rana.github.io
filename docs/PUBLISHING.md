@@ -1,33 +1,34 @@
-# Publishing a game
+# Showcasing a game
 
-A game is published from your computer with one command in this repo. It reads the game repo's
-`portfolio/` folder and the builds its `game.yml` points to, and the site's admin password is the
-only credential it needs.
+One command puts a game on the site. It reads the game repo's `portfolio/` folder (art and
+`game.yml`) and the builds `game.yml` points to.
 
 ```
 game repo                              this repo: npm run game:publish -- ../My-Game
-├─ portfolio/  art + game.yml    ──►   1. check against docs/ASSET_STANDARD.md
-├─ dist/ or Builds/WebGL/ (build)      2. write src/content/games/<slug>/
-└─ Builds/my-game.apk                  3. build the site (stops here if anything breaks)
-                                       4. upload the builds and hover clip to R2 through the site
-                                       5. commit and push → Cloudflare deploys (1–3 min)
+├─ portfolio/   art + game.yml   ──►   1. check against docs/ASSET_STANDARD.md and GitHub's limits
+├─ WebGL build folder            ──►   2. copy the art and page to src/content/games/<slug>/,
+└─ APK                                    the build and hover clip to public/builds/<slug>/
+                                       3. build the site (stops here if anything breaks)
+                                       4. attach the APK to a GitHub release of this repo
+                                       5. commit and push → GitHub Pages updates in about 2 minutes
 ```
 
-A failed step leaves the live site as it was: nothing is committed, and the page folder goes back
-to its last commit.
+If a step fails, nothing is committed and the live site stays as it was. (An APK already attached
+to its release stays there; publishing the same version again replaces it.)
 
 ## Set up a computer (once)
 
-1. Install **Node.js 24** (<https://nodejs.org>) and **Git** (<https://git-scm.com>), signed in to a
-   GitHub account that can push to this repo.
-2. Clone this repo next to your game repos and install:
+1. Install **Node.js 24** (<https://nodejs.org>), **Git** (<https://git-scm.com>) and the
+   **GitHub CLI** (<https://cli.github.com>).
+2. Sign in: `gh auth login` (an account that can push to this repo), then `gh auth setup-git` so Git
+   uses the same sign-in.
+3. Clone this repo next to your game repos and install:
    ```sh
-   git clone https://github.com/Wajahat-Rana/Portfolio-Website.git
-   cd Portfolio-Website && npm install
+   git clone https://github.com/Wajahat-Rana/wajahat-rana.github.io.git
+   cd wajahat-rana.github.io && npm install
    ```
-3. Know the site's **admin password** (the one for `/admin/files`). The publish command asks for it.
 
-To make the assets with Claude Code, also install the Claude Code setup from the private repo
+To make the art with Claude Code, also install the Claude Code setup from the private repo
 `RanaWajahatSaleem/claude-setup`:
 
 ```sh
@@ -35,26 +36,26 @@ git clone https://github.com/RanaWajahatSaleem/claude-setup.git ~/claude-setup
 cd ~/claude-setup && ./install.sh          # Windows: .\install.ps1
 ```
 
-## Make the build portable (once per game)
+## Each new game
 
-The site serves a WebGL build from `/g/<slug>/<version>/` inside its play page, not from the
-domain root. Before the first publish:
+### 1. Make the builds
 
-- **Relative paths.** Vite: `base: './'` in `vite.config.ts`. Unity builds are relative already; see
-  [UNITY.md](UNITY.md) for its settings. A build with `/assets/...` URLs shows a blank page on the site.
-- **Fills the window** at any size and shape, including a short landscape window (about 960×540) and a
-  phone either way round. Menus must not clip.
-- **Runs muted** for automated capture: a `?mute=1` URL flag (or equivalent) that starts no audio.
-- **A capture hook** (web games): a dev/test object such as `window.__game` that can start a run and
-  steer the player, so screenshots and clips show real play. Dusk Signal's `botPilot` is the model.
-  Unity WebGL games need a small `.jslib` bridge for the same.
+- **Unity WebGL:** follow [UNITY.md](UNITY.md). The one setting that matters for this site:
+  **Decompression Fallback: On**. GitHub Pages can't serve Unity's compressed files without it, and
+  `game:check` refuses such a build.
+- **HTML5 / Three.js (Vite):** `base: './'` in `vite.config.ts`, so the build works from any folder.
+  A build with `/assets/...` paths shows a blank page on the site.
+- **APK:** a signed release `.apk` (not `.aab`; players can't install those directly).
+- The game must fill its window at any size, including a short landscape window (about 960×540) and
+  a phone either way round.
 
-## Make the assets
+### 2. Make the art
 
 Open Claude Code in the game repo and ask: **"Make the portfolio assets for this game."** The
-`game-marketing-assets` skill reads [ASSET_STANDARD.md](ASSET_STANDARD.md) and this file, shows
-samples for your approval, captures real gameplay, records the hover clip, writes `game.yml` and runs
-`game:check`. Without Claude Code, make the same files by hand; `game:check` tells you what's off.
+`game-marketing-assets` skill reads [ASSET_STANDARD.md](ASSET_STANDARD.md) and this file, shows you
+samples to approve, captures real gameplay, records the hover clip and writes `portfolio/game.yml`.
+
+Without Claude Code, make the same files by hand:
 
 ```
 portfolio/
@@ -64,17 +65,17 @@ portfolio/
   hover.mp4 (optional)
 ```
 
-Sizes, counts and file limits are in [ASSET_STANDARD.md](ASSET_STANDARD.md). Any other file in the
+Sizes, counts and limits are in [ASSET_STANDARD.md](ASSET_STANDARD.md). Any other file in the
 folder is an error.
 
-### game.yml
+### 3. Fill in game.yml
 
 ```yaml
-slug: my-game                 # URL and folder name; never change it after the first publish
+slug: my-game                 # the page address (/games/my-game/); never change it later
 title: My Game
-version: 1.2.0                # raise it for every publish
+version: 1.0.0                # raise it for every publish
 webgl: Builds/WebGL           # the WebGL build folder (index.html at its top), relative to the game repo
-apk: Builds/my-game.apk       # a signed .apk, relative to the game repo; webgl and/or apk
+apk: Builds/my-game.apk       # the APK, relative to the game repo; webgl and/or apk
 tagline: One punchy sentence for cards.     # 120 characters max
 genres: [Puzzle, Arcade]
 webglOrientation: both        # landscape | portrait | both; required with webgl
@@ -88,10 +89,10 @@ releaseDate: 2026-12-04       # default: the first publish's date
 engine: Unity 6               # default: Unity
 featured: false               # pins it first on the home page
 order: 100                    # lower comes first
-accent: '#1f8fff'             # game page header background, under white text: mid-to-dark (contrast ≥ 3:1)
+accent: '#1f8fff'             # game page header background, under white text: mid-to-dark
 platforms: [ios]              # only platforms the builds can't show; web and android are added from them
 minAndroid: '7.0'
-changelog: Fixed the jump on small phones.
+changelog: Fixed the jump on small phones.   # also the APK release's notes
 trailerYouTubeId: dQw4w9WgXcQ
 links:
   playStore: https://play.google.com/store/apps/details?id=…
@@ -101,53 +102,46 @@ links:
   github: https://…
 ```
 
-A misspelt key is an error, so a typo can't silently drop a field. Two things are easy to get wrong:
+A misspelt key is an error, so a typo can't silently drop a field.
 
-- **`accent`** is the background of the game page's header, under white text. Use a mid-to-dark
-  colour, not the game's neon highlight.
-- **Real screenshots only.** No mock-ups, captions or frames; the site adds its own frame.
-
-## Check, then publish
+### 4. Check, then publish
 
 From this repo:
 
 ```sh
-npm run game:check -- ../My-Game       # art, game.yml and the builds; changes nothing
-npm run game:publish -- ../My-Game     # check, then publish
+npm run game:check -- ../My-Game       # changes nothing; fix what it lists and run it again
+npm run game:publish -- ../My-Game
 ```
 
-`game:publish` asks for the admin password (or reads `ADMIN_PASSWORD` from the environment), then
-prints each step. When it says **Pushed**, the page is live within a few minutes: open the game page
-and the play page on a desktop and a phone.
+When it prints **Pushed**, the site updates in about 2 minutes (progress: the repo's **Actions**
+tab). Open the game page and the play page on a desktop and a phone.
 
-Commit `portfolio/` (and `tools/marketing/`, if the skill made it) in the game repo as usual.
+Commit `portfolio/` in the game repo as usual.
 
-- **Updates:** rebuild the game or change `portfolio/`, raise `version`, publish again. Every publish
-  needs a new version, even for a text fix: one version's files never change once they're live. The
-  page always follows `game.yml`; the first publish date stays unless `releaseDate` is set.
-- **Versions:** each version's files get their own names in R2 (`games/<slug>/<version>/`, the versioned
-  APK and hover clip), so the live page keeps working while the new one deploys and browsers never mix
-  two builds. A publish keeps the files of the game's two previous publishes (the latest may still be
-  deploying) and deletes older ones, so R2 holds at most three versions per game.
-- **Storage:** the site refuses an upload that would take R2 past its 8 GB budget, before anything is
-  uploaded (README, "Staying on the free plan"). No single build file may be over 512 MB.
+## Updating a game
+
+Rebuild it or change `portfolio/`, raise `version` in `game.yml`, and publish again. Each version is
+published once, so a browser never mixes files from two builds. The page always follows `game.yml`;
+the first publish date stays unless `releaseDate` is set.
 
 ## Removing a game
 
-Delete `src/content/games/<slug>/`, commit and push. Then, in `/admin/files`, delete its build in the
-**WebGL builds** tab and its files in **APKs** and **Media** to free the storage.
+In this repo, delete `src/content/games/<slug>/` and `public/builds/<slug>/`, then commit and push.
+Its APK releases can be deleted on GitHub under **Releases**.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
-| Play page is blank | Absolute asset paths (see "Make the build portable"), or `webgl` points one folder too high or low |
-| Menu or title cut off in the play page | The game's layout doesn't handle short windows; test at 960×540 |
+| Play page is blank | Absolute asset paths (Vite `base: './'`), or `webgl` points one folder too high or low |
+| `game:check`: "can't serve Unity's compressed build files" | Turn Decompression Fallback on and rebuild (UNITY.md) |
+| `game:check`: file over 100 MB | GitHub refuses it. Shrink the build (texture compression, stripping) |
+| Menu or title cut off in the play page | The game doesn't handle short windows; test at 960×540 |
 | `game:check`: accent too light | Pick a darker `accent` |
-| "Sign-in failed: wrong admin password?" | Type the production admin password, not the one in `.dev.vars` |
-| "Storage budget reached" | R2 is near its 8 GB budget; delete old builds or backups in `/admin/files` |
 | "is already published" | Raise `version` in `game.yml` |
-| "has uncommitted changes" | Someone edited `src/content/games/<slug>/` by hand; commit or discard that first |
-| "is on branch …" or "commits that are not pushed yet" | Publish from `main`, with your own commits pushed first, so a publish pushes only itself |
-| `git pull` or `git push` failed | Sign Git in to an account with write access to this repo, or resolve the local conflict. If the publish says it's committed but not pushed, run `git push` once it's fixed |
-| Headless renders come out black | See the skill's `references/gotchas.md` (software GL, canvas size limits) |
+| "has uncommitted changes" | Someone edited that game's folder by hand; commit or discard it first |
+| "is on branch …" or "commits that are not pushed yet" | Publish from `main`, with your own commits pushed first |
+| "The GitHub CLI (gh) is needed" | Install it and run `gh auth login` (only needed for APKs) |
+| `git pull` or `git push` failed | Run `gh auth setup-git`, or resolve the local conflict. If it says committed but not pushed, `git push` once fixed |
+| Site near 1 GB | Remove old games (above) |
+| Page not updated after 5 minutes | Check the **Actions** tab on GitHub for a failed deploy and its log |

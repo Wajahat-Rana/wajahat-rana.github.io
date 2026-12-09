@@ -33,14 +33,14 @@ const jsonLd = {
   description: post.data.excerpt,
   datePublished: post.data.date.toISOString(),
   author: { '@type': 'Organization', name: `${studio.name} ${studio.suffix}` },
-  mainEntityOfPage: new URL(`/devlog/${post.id}`, Astro.site).href,
+  mainEntityOfPage: new URL(`/devlog/${post.id}/`, Astro.site).href,
 };
 ---
 
 <BaseLayout title={post.data.title} description={post.data.excerpt} image={cover} type="article" jsonLd={jsonLd}>
   <article class="pb-20">
     <header class="container-x max-w-3xl pt-12 sm:pt-16">
-      <a href="/devlog" class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
+      <a href="/devlog/" class="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
         <Icon name="arrow-left" size={16} /> All news
       </a>
       <div class="mt-8 flex flex-wrap items-center gap-3 text-sm">
@@ -81,7 +81,7 @@ const jsonLd = {
       <nav class="mt-16 grid gap-4 border-t border-line pt-8 sm:grid-cols-2" aria-label="More posts">
         {
           prev ? (
-            <a href={`/devlog/${prev.id}`} class="card group p-5">
+            <a href={`/devlog/${prev.id}/`} class="card group p-5">
               <span class="text-xs font-bold tracking-wider text-muted uppercase">← Older</span>
               <p class="mt-1 font-bold text-ink group-hover:text-brand">{prev.data.title}</p>
             </a>
@@ -91,7 +91,7 @@ const jsonLd = {
         }
         {
           next && (
-            <a href={`/devlog/${next.id}`} class="card group p-5 text-right">
+            <a href={`/devlog/${next.id}/`} class="card group p-5 text-right">
               <span class="text-xs font-bold tracking-wider text-muted uppercase">Newer →</span>
               <p class="mt-1 font-bold text-ink group-hover:text-brand">{next.data.title}</p>
             </a>

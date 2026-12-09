@@ -1,6 +1,6 @@
 /**
- * Reads a game repo's portfolio/ folder and the builds its game.yml points to, and checks
- * them against docs/ASSET_STANDARD.md using the same rules as the site build.
+ * Reads a game repo's portfolio/ folder and the builds its game.yml points to, and checks them
+ * against docs/ASSET_STANDARD.md (the same rules as the site build) and GitHub's limits.
  */
 import { existsSync } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -8,7 +8,6 @@ import { join, relative, resolve } from 'node:path';
 import { imageSize } from 'image-size';
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
-import { validKey } from '../../src/lib/admin-keys.ts';
 import { assetProblems, contrastWithWhite, FILE_LIMITS, isPortrait, MIN_ACCENT_CONTRAST } from '../../src/lib/asset-standard.ts';
 import { ORIENTATIONS, PLATFORMS, STATUSES } from '../../src/lib/game-fields.ts';
 
@@ -49,8 +48,14 @@ const GameYml = z.strictObject({
 
 const IMAGE_FILE = /^(icon\.png|(cover|poster)\.(jpg|png)|logo\.png|(landscape|portrait)-\d{2}\.(jpg|png))$/;
 const IGNORED = /(^|\/)(\.DS_Store|Thumbs\.db)$/;
-/** Each file is read into memory once and uploaded in parts of at most 50 MB. */
-const MAX_BUILD_FILE_BYTES = 512 * 1024 ** 2;
+/** GitHub refuses a pushed file over 100 MB; the APK goes to a release, where 2 GB is the limit. */
+const MAX_WEBGL_FILE_BYTES = 100 * 1024 ** 2;
+const MAX_APK_BYTES = 2 * 1024 ** 3;
+/**
+ * GitHub Pages can't send the Content-Encoding header that Unity's .br/.gz build files need, so such
+ * a build shows a blank page. Unity's Decompression Fallback (files named .unityweb) works anywhere.
+ */
+const NEEDS_SERVER_DECOMPRESSION = /\.(br|gz)$/;
 
 export class GameError extends Error {
   constructor(problems) {
@@ -147,14 +152,17 @@ async function loadBuilds(gameDir, meta, problems) {
     else apk = { rel: meta.apk, path, size: (await stat(path)).size };
   }
 
-  for (const file of [...(webgl?.files ?? []), ...(apk ? [apk] : [])]) {
-    if (file.size > MAX_BUILD_FILE_BYTES) problems.push(`${file.rel} is ${mb(file.size)}; build files must be ${mb(MAX_BUILD_FILE_BYTES)} or less.`);
-    if (file.size === 0) problems.push(`${file.rel} is empty; the site can't store empty files. Remove it from the build.`);
-  }
-  // The same rules the site's admin API applies to every key it stores.
   for (const file of webgl?.files ?? []) {
-    if (!validKey(`games/${meta.slug}/${meta.version}/${file.rel}`)) problems.push(`${file.rel}: the path is too long or contains "..", "//" or control characters.`);
+    if (file.size > MAX_WEBGL_FILE_BYTES) problems.push(`${file.rel} is ${mb(file.size)}; GitHub refuses files over ${mb(MAX_WEBGL_FILE_BYTES)}.`);
   }
+  const compressed = (webgl?.files ?? []).filter((f) => NEEDS_SERVER_DECOMPRESSION.test(f.rel));
+  if (compressed.length) {
+    problems.push(
+      `${compressed[0].rel}: GitHub Pages can't serve Unity's compressed build files. In Player Settings → Publishing Settings, ` +
+        'turn Decompression Fallback on (or set Compression Format to Disabled) and rebuild (docs/UNITY.md).',
+    );
+  }
+  if (apk && apk.size > MAX_APK_BYTES) problems.push(`${apk.rel} is ${mb(apk.size)}; GitHub release files must be under 2 GB.`);
   return { webgl, apk };
 }
 

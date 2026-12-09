@@ -7,7 +7,7 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { posterOf } from '../lib/images';
-import { STATUS_LABELS, PLATFORM_LABELS, isNew, mediaUrl, type Game } from '../lib/games';
+import { STATUS_LABELS, PLATFORM_LABELS, isNew, gameUrl, type Game } from '../lib/games';
 
 interface Props {
   game: Game;
@@ -17,7 +17,6 @@ interface Props {
 const { game, eager = false, morph = true } = Astro.props;
 const d = game.data;
 const poster = posterOf(game);
-const hoverClip = mediaUrl(d.hoverClip);
 const fresh = isNew(game);
 const badge = fresh ? 'New!' : STATUS_LABELS[d.status];
 const badgeBg = fresh ? 'bg-candy text-white' : d.status === 'released' ? 'bg-grass text-white' : d.status === 'in-development' ? 'bg-sun text-ink' : 'bg-brand text-white';
@@ -38,10 +37,10 @@ const accent = d.accent ?? '#1f8fff';
       />
     </div>
     {
-      hoverClip && (
+      d.hoverClip && (
         <video
           class="hover-clip absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500"
-          src={hoverClip}
+          src={d.hoverClip}
           muted
           loop
           playsinline
@@ -64,7 +63,7 @@ const accent = d.accent ?? '#1f8fff';
 
   <div class="flex flex-1 flex-col px-2 pt-4 pb-2">
     <h3 class="text-[1.65rem] leading-tight">
-      <a href={`/games/${game.id}`} class="after:absolute after:inset-0 after:z-10 after:rounded-[28px] after:content-['']">{d.title}</a>
+      <a href={gameUrl(game)} class="after:absolute after:inset-0 after:z-10 after:rounded-[28px] after:content-['']">{d.title}</a>
     </h3>
     <p class="mt-1.5 line-clamp-2 text-[0.95rem] leading-snug text-body">{d.tagline}</p>
     <div class="mt-auto flex items-center gap-1.5 pt-4">

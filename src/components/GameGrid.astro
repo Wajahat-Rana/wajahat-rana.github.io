@@ -1,7 +1,7 @@
 ---
 import GameCard from './GameCard.astro';
 import ComingSoon from './ComingSoon.astro';
-import { PLATFORM_LABELS, type Game } from '../lib/games';
+import { gameUrl, playUrl, PLATFORM_LABELS, type Game } from '../lib/games';
 
 interface Props {
   games: Game[];
@@ -47,7 +47,7 @@ const genres = [...new Set(games.flatMap((g) => g.data.genres))].sort();
             <button
               type="button"
               class="surprise btn btn-candy"
-              data-games={JSON.stringify(games.map((g) => (g.data.webgl ? `/play/${g.id}` : `/games/${g.id}`)))}
+              data-games={JSON.stringify(games.map((g) => (g.data.webgl ? playUrl(g) : gameUrl(g))))}
               title="Take me to a random game"
             >
               <span class="dice inline-block text-xl leading-none">🎲</span> Surprise me

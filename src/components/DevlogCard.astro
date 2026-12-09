@@ -21,7 +21,7 @@ const cover = resolveImage(post.filePath, post.data.cover);
       <time datetime={post.data.date.toISOString()} class="font-bold text-muted">{formatDate(post.data.date)}</time>
     </div>
     <h3 class="text-2xl">
-      <a href={`/devlog/${post.id}`} class="after:absolute after:inset-0 after:content-['']">{post.data.title}</a>
+      <a href={`/devlog/${post.id}/`} class="after:absolute after:inset-0 after:content-['']">{post.data.title}</a>
     </h3>
     <p class="line-clamp-3 text-body">{post.data.excerpt}</p>
     <span class="font-display mt-auto inline-flex items-center gap-1.5 pt-2 tracking-wide text-brand uppercase">

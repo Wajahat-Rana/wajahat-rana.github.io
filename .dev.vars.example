@@ -1,4 +1,0 @@
-# Copy to .dev.vars for local development (never commit .dev.vars).
-# In production set it with:  npx wrangler secret put ADMIN_PASSWORD
-# Use a long random passphrase (16+ characters is enforced).
-ADMIN_PASSWORD=change-me-to-a-long-random-passphrase

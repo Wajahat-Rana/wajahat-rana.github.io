@@ -2,7 +2,7 @@ import type { ImageMetadata } from 'astro';
 import { assetProblems, isPortrait, type Shape } from './asset-standard';
 
 /**
- * The CMS stores images next to each entry as bare filenames ("cover.jpg").
+ * Content entries reference images in their own folder by bare filename ("cover.jpg").
  * This map lets us turn those into optimised Astro image imports at build time.
  */
 const modules = import.meta.glob<{ default: ImageMetadata }>(
@@ -27,13 +27,13 @@ export function resolveImage(filePath: string | undefined, ref: string | undefin
 export function requireImage(filePath: string | undefined, ref: string): ImageMetadata {
   const img = resolveImage(filePath, ref);
   if (!img) {
-    throw new Error(`Image "${ref}" not found next to ${filePath}. Upload it from the CMS so it sits in the same folder as the entry.`);
+    throw new Error(`Image "${ref}" not found next to ${filePath}. Put it in the same folder as the entry.`);
   }
   return img;
 }
 
 type GameArt = { id: string; filePath?: string; data: { icon: string; cover: string; poster: string; screenshots: string[] } };
-type GameBuild = GameArt & { data: { webgl: boolean; webglOrientation: Shape | 'both' } };
+type GameBuild = GameArt & { data: { webgl?: string; webglOrientation: Shape | 'both' } };
 
 /** 2:3 portrait art for game cards and the home hero. */
 export const posterOf = (game: GameArt) => requireImage(game.filePath, game.data.poster);
@@ -41,7 +41,7 @@ export const posterOf = (game: GameArt) => requireImage(game.filePath, game.data
 /** Square app icon. */
 export const iconOf = (game: GameArt) => requireImage(game.filePath, game.data.icon);
 
-/** Screenshots split by shape, each group in the order the CMS lists them. */
+/** Screenshots split by shape, each group in the order the entry lists them. */
 export function screenshotsOf(game: GameArt) {
   const shots = game.data.screenshots.map((s) => requireImage(game.filePath, s));
   return { landscape: shots.filter((s) => !isPortrait(s)), portrait: shots.filter(isPortrait) };

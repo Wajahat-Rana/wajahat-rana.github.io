@@ -11,7 +11,7 @@ import Mascot from './Mascot.astro';
 import Wave from './Wave.astro';
 import studio from '../data/studio.json';
 import { posterOf } from '../lib/images';
-import type { Game } from '../lib/games';
+import { gameUrl, type Game } from '../lib/games';
 
 interface Props {
   games: Game[];
@@ -47,12 +47,12 @@ const fanStyle = [
       </p>
       <div class="mt-9 flex flex-wrap justify-center gap-4 lg:justify-start" data-reveal data-reveal-delay="0.3">
         <a href="#games" class="btn btn-primary btn-lg"><Icon name="play" size={18} /> Play our games</a>
-        <a href="/devlog" class="btn btn-outline btn-lg">Latest news</a>
+        <a href="/devlog/" class="btn btn-outline btn-lg">Latest news</a>
       </div>
       <ul class="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start" data-reveal data-reveal-delay="0.4">
-        {games.length > 0 ? <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">⭐ {games.length} games</li> : <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">🚀 Games coming soon</li>}
+        {games.length > 0 ? <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">⭐ {games.length} {games.length === 1 ? 'game' : 'games'}</li> : <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">🚀 Games coming soon</li>}
         {playable > 0 && <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">🕹️ {playable} play in browser</li>}
-        {games.some((g) => g.data.platforms.includes('android') || g.data.apkFile) && <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">📱 Android ready</li>}
+        {games.some((g) => g.data.platforms.includes('android') || g.data.apkUrl) && <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">📱 Android ready</li>}
       </ul>
     </div>
 
@@ -60,7 +60,7 @@ const fanStyle = [
       {
         fan.map((g, i) => (
           <a
-            href={`/games/${g.id}`}
+            href={gameUrl(g)}
             class:list={['fan-card absolute w-[40%] overflow-hidden rounded-[22px] border-[5px] border-white bg-white shadow-[var(--shadow-lift)]', fanStyle[i]]}
             style={`animation-delay:-${i * 1.3}s`}
             aria-label={g.data.title}

@@ -50,7 +50,7 @@ that fills any screen shape can supply both sets: capture it at 1920×1080 and a
   levels, worlds or moments, plus at most one menu or meta screen. Put the strongest
   first: the first portrait screenshot is also the play preview for portrait-only games.
 - **Hover clip:** 4–6 seconds of gameplay that loops cleanly, cropped to 2:3, H.264,
-  no audio, **1 MB or less**. Publishing uploads it to R2 as `media/<slug>/hover-<version>.mp4`.
+  no audio, **1 MB or less**. Publishing copies it to `public/builds/<slug>/hover-<version>.mp4`.
 
 ## Files
 
@@ -66,9 +66,9 @@ portrait-01.jpg … portrait-04.jpg
 - JPG at quality 90 for everything except the icon and logo. The site makes its own
   WebP copies at the sizes each layout needs, so larger originals don't help.
 - Each image **1.5 MB or less**, and a game's folder **8 MB or less**. Git stores every
-  version forever, and each deploy copies the whole repo.
-- Builds and APKs go to R2, never to Git. Publishing names and cleans them up
-  (`docs/PUBLISHING.md`).
+  version forever.
+- Publishing copies WebGL builds to `public/builds/<slug>/<version>/`, keeping only the current
+  version on the site, and attaches APKs to a GitHub release per version (`docs/PUBLISHING.md`).
 
 ## WebGL builds
 

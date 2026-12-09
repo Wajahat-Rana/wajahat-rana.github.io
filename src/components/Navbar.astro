@@ -4,14 +4,14 @@ import Icon from './Icon.astro';
 import Socials from './Socials.astro';
 
 const links = [
-  { href: '/games', label: 'Games' },
-  { href: '/devlog', label: 'News' },
-  { href: '/about', label: 'About' },
-  { href: '/press', label: 'Press' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/games/', label: 'Games' },
+  { href: '/devlog/', label: 'News' },
+  { href: '/about/', label: 'About' },
+  { href: '/press/', label: 'Press' },
+  { href: '/contact/', label: 'Contact' },
 ];
 const path = Astro.url.pathname;
-const isActive = (href: string) => path === href || path.startsWith(href + '/');
+const isActive = (href: string) => path.startsWith(href);
 ---
 
 <header id="site-nav" class="sticky top-0 z-50 px-2 pt-2 sm:px-4 sm:pt-3" data-scrolled="false">
@@ -41,7 +41,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
     <div class="flex items-center gap-2">
       <Socials class="hidden xl:flex" />
-      <a href="/games" class="btn btn-primary btn-sm">
+      <a href="/games/" class="btn btn-primary btn-sm">
         <Icon name="gamepad" size={18} /> Play
       </a>
       <button
