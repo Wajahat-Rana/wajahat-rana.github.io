@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "title": "Night Signal",
+  "audio": null,
+  "synth": { "preset": "night" },
+  "bpm": 140,
+  "offset": 0,
+  "loopBeats": 192,
+  "sections": [
+    { "start": 0, "name": "intro", "intensity": 0.4, "twist": "straight", "accent": "#9c84ff" },
+    { "start": 32, "name": "groove", "intensity": 0.7, "twist": "bank", "accent": "#58a6ff" },
+    { "start": 96, "name": "drop", "intensity": 1.0, "twist": "corkscrew", "accent": "#3ff2e0" },
+    { "start": 160, "name": "outro", "intensity": 0.3, "twist": "straight", "accent": "#9c84ff" }
+  ]
+}

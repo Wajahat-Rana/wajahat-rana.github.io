@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "title": "Pulse",
+  "audio": null,
+  "synth": { "preset": "pulse" },
+  "bpm": 136,
+  "offset": 0,
+  "loopBeats": 128,
+  "sections": [
+    { "start": 0, "name": "intro", "intensity": 0.35, "twist": "straight", "accent": "#3ff2e0" },
+    { "start": 32, "name": "build", "intensity": 0.65, "twist": "bank", "accent": "#58a6ff" },
+    { "start": 64, "name": "drop", "intensity": 1.0, "twist": "corkscrew", "accent": "#3ff2e0" },
+    { "start": 96, "name": "break", "intensity": 0.25, "twist": "straight", "accent": "#9c84ff" }
+  ]
+}

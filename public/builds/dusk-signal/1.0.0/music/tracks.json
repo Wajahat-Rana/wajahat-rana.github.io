@@ -1,0 +1,5 @@
+[
+  { "id": "pulse", "title": "Pulse", "beatmap": "music/pulse.beatmap.json" },
+  { "id": "drive", "title": "Drive", "beatmap": "music/drive.beatmap.json" },
+  { "id": "night", "title": "Night Signal", "beatmap": "music/night.beatmap.json" }
+]
