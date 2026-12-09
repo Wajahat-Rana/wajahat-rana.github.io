@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="./playgama-bridge.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f3a30" />
+  <meta name="description" content="Doodle Digits — grow your number, dodge the bigger ones, and score big on the finish ladder." />
+  <title>Doodle Digits: Number Run</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Doodle Digits" />
+  <style>
+    /* splash, inlined so it's styled before any script or stylesheet arrives */
+    html, body { margin: 0; height: 100%; background: #24443a; }
+    #boot { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 30% 25%, rgba(255, 255, 255, .07), transparent 55%), radial-gradient(ellipse at 75% 80%, rgba(255, 255, 255, .04), transparent 50%), #2f5546; box-shadow: inset 0 0 0 10px #7a5634, inset 0 0 0 13px #5c3f25; transition: opacity .45s, transform .45s; }
+    #boot::before { content: ''; position: absolute; left: 50%; bottom: 13px; width: 150px; height: 10px; margin-left: -75px; border-radius: 3px; background: #9b7146; } /* chalk ledge */
+    #boot.gone { opacity: 0; transform: scale(1.06); pointer-events: none; }
+    #boot .bt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; color: #f4f0e2; font-family: 'Kalam', 'Comic Sans MS', 'Chalkboard SE', cursive; }
+    #boot .logo { font-weight: 700; font-size: clamp(36px, 10vw, 60px); line-height: 1; letter-spacing: -1px; white-space: nowrap; }
+    #boot svg { width: min(300px, 70vw); height: 18px; margin-top: -10px; overflow: visible; }
+    #boot svg path { fill: none; stroke: #ffe066; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; animation: bootLine .9s .15s ease-out forwards; }
+    #boot .dots { font-size: 22px; letter-spacing: 2px; }
+    #boot .dots i { font-style: normal; animation: bootDot 1s infinite; }
+    #boot .dots i:nth-child(2) { animation-delay: .15s; } #boot .dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes bootLine { to { stroke-dashoffset: 0; } }
+    @keyframes bootDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+  </style>
+  <script type="module" crossorigin src="./assets/index-DjY3Iz45.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-TUngc-Xg.js">
+  <link rel="stylesheet" crossorigin href="./assets/index--asyOSh9.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="ui"></div>
+  <div id="boot"><div class="bt"><div class="logo">DOODLE DIGITS</div><svg viewBox="0 0 300 18" aria-hidden="true"><path d="M6 12C70 4 150 15 214 8s60-2 80 1"/></svg><div class="dots">2 + 3 + 5 + 8 = <i>.</i><i>.</i><i>.</i></div></div></div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "advertisement": {
+    "interstitial": {
+      "placementFallback": "level_complete",
+      "placements": [
+        { "id": "level_complete" },
+        { "id": "level_retry" },
+        { "id": "return_to_menu" }
+      ]
+    },
+    "rewarded": {
+      "placementFallback": "double_coins",
+      "placements": [
+        { "id": "revive" },
+        { "id": "double_coins" },
+        { "id": "upgrade" },
+        { "id": "shop_item" }
+      ]
+    },
+    "banner": {
+      "placementFallback": "pause_menu",
+      "placements": [
+        { "id": "pause_menu" }
+      ]
+    }
+  }
+}
