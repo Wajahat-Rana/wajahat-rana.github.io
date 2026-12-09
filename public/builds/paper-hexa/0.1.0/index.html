@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="./playgama-bridge.js"></script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#d6c09a" />
+    <title>Paper Hexa: Color Sort Puzzle</title>
+    <meta name="description" content="Paper Hexa is a relaxing hexa sort puzzle: drag stacks of hand-cut paper hexes, match colours and clear the board. Free color sort game with daily challenges and Zen mode." />
+    <meta name="application-name" content="Paper Hexa" />
+    <meta name="apple-mobile-web-app-title" content="Paper Hexa" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="./favicon-64.png" type="image/png" sizes="64x64" />
+    <script type="module" crossorigin src="./assets/index-BGoSiR8Q.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cf1uHcgc.css">
+  </head>
+  <body>
+    <div id="bg">
+      <!-- Kraft board with torn card-stock bands behind the HUD, and a few cut-out offcuts -->
+      <svg class="band band-top band-dk" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L0 91.3 L6 92.7 L18 97.7 L30 96.7 L38 91.4 L44 98.2 L56 93.0 L62 94.8 L72 93.8 L80 91.6 L86 93.6 L92 84.8 L98 92.3 L110 88.6 L122 87.8 L130 87.5 L142 85.1 L152 82.2 L160 87.2 L170 89.2 L182 89.4 L188 84.2 L198 84.8 L208 93.1 L220 91.2 L228 90.4 L240 96.7 L252 95.4 L258 94.8 L270 94.6 L278 94.2 L288 91.4 L294 97.3 L306 92.6 L312 92.9 L322 93.8 L334 91.7 L342 89.3 L348 91.0 L356 86.7 L366 90.5 L376 85.2 L386 86.4 L392 83.7 L400 84.8 L400 90.0 L400 0Z" /></svg>
+      <svg class="band band-top band-lt" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L0 99.0 L6 90.8 L16 96.7 L26 90.3 L34 92.5 L42 95.0 L54 91.6 L64 88.0 L76 86.3 L82 89.1 L92 84.7 L102 88.3 L114 88.2 L122 85.4 L130 82.9 L138 84.4 L146 86.9 L156 92.5 L164 93.5 L176 93.3 L186 94.5 L196 91.9 L208 91.2 L220 97.0 L232 96.8 L240 95.3 L252 94.9 L262 95.6 L274 96.5 L286 90.1 L298 89.7 L306 92.8 L314 91.2 L324 89.1 L336 83.8 L348 83.1 L356 84.5 L366 88.6 L372 87.4 L382 87.4 L390 90.5 L396 82.7 L400 90.0 L400 0Z" /></svg>
+      <svg class="band band-bot band-dk" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L0 88.4 L8 88.5 L20 89.2 L26 88.3 L38 83.9 L46 82.7 L58 85.2 L70 83.7 L78 82.3 L86 88.4 L98 88.2 L104 83.5 L110 85.5 L116 90.9 L126 89.0 L138 92.8 L150 91.5 L162 97.9 L170 97.9 L176 90.7 L188 92.8 L200 97.9 L210 94.3 L222 94.8 L234 93.7 L244 93.4 L250 94.1 L258 91.7 L268 92.7 L274 89.7 L282 88.0 L292 83.9 L298 85.2 L310 81.1 L316 83.8 L324 80.3 L336 87.5 L342 81.3 L348 84.8 L358 87.3 L368 88.1 L374 87.1 L380 86.1 L386 94.5 L398 90.1 L400 90.0 L400 0Z" /></svg>
+      <svg class="band band-bot band-lt" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L0 83.5 L6 87.4 L18 81.7 L24 80.3 L34 87.4 L40 82.3 L50 83.4 L58 88.9 L68 84.5 L74 90.7 L84 91.7 L92 87.1 L102 92.6 L112 88.9 L122 95.3 L130 91.5 L142 93.2 L152 91.0 L162 95.9 L172 98.0 L180 93.5 L190 92.8 L198 90.1 L208 94.0 L214 86.6 L226 89.9 L236 87.7 L248 88.0 L256 90.0 L264 81.1 L272 85.9 L284 82.6 L294 84.4 L304 86.8 L312 89.9 L318 89.9 L326 85.8 L334 85.4 L342 88.0 L348 86.6 L354 95.1 L364 94.9 L374 89.5 L384 93.0 L392 97.6 L400 90.0 L400 0Z" /></svg>
+      <i class="bit" style="--c: #e4573d; left: 8%; top: calc(132px + var(--safe-top)); rotate: 14deg"></i>
+      <i class="bit" style="--c: #e8b23a; left: 24%; top: calc(150px + var(--safe-top)); rotate: -22deg; scale: 0.7"></i>
+      <i class="bit" style="--c: #3fa3a0; right: 12%; top: calc(140px + var(--safe-top)); rotate: 31deg"></i>
+      <i class="bit" style="--c: #e58fa6; right: 26%; top: calc(162px + var(--safe-top)); rotate: -8deg; scale: 0.6"></i>
+      <i class="bit" style="--c: #7fa65a; left: 6%; bottom: calc(150px + var(--safe-bottom)); rotate: -16deg; scale: 0.8"></i>
+      <i class="bit" style="--c: #3a6ea5; right: 7%; bottom: calc(170px + var(--safe-bottom)); rotate: 24deg; scale: 0.9"></i>
+    </div>
+    <canvas id="game"></canvas>
+    <!-- Shown by CSS alone while the game code downloads; removed on the first rendered frame. -->
+    <div id="splash" role="status" aria-label="Loading Paper Hexa">
+      <div class="splash-mark">
+        <i style="--c: #e4573d; --d: 0s"></i><i style="--c: #e8b23a; --d: 0.12s"></i><i style="--c: #7fa65a; --d: 0.24s"></i><i style="--c: #3a6ea5; --d: 0.36s"></i>
+      </div>
+      <div class="splash-bar"><i></i></div>
+    </div>
+    <div id="vignette"></div>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <div class="topbar">
+        <button class="icon-btn glass" id="btn-menu" aria-label="Pause"><span data-icon="pause"></span></button>
+        <div class="level-badge" id="level-badge">
+          <span class="lb-label" id="lvl-label">LEVEL</span>
+          <span class="lb-num" id="lvl">1</span>
+        </div>
+        <div class="chip glass coins"><span class="coin"></span><span id="coins">0</span></div>
+      </div>
+      <div class="goal glass">
+        <span class="goal-icon" id="goal-icon" data-icon="hex"></span>
+        <div class="goal-track"><div class="goal-fill" id="goal-fill"><i class="shine"></i></div></div>
+        <span class="goal-text" id="goal-text">0 / 30</span>
+        <span class="goal-moves hidden" id="goal-moves"></span>
+      </div>
+      <div id="hint" class="hint hidden"></div>
+      <div class="boosters">
+        <button class="booster" data-booster="hammer" aria-label="Hammer">
+          <span class="b-orb" data-icon="hammer"></span><span class="b-name">Hammer</span><span class="badge"></span>
+        </button>
+        <button class="booster" data-booster="shuffle" aria-label="Shuffle">
+          <span class="b-orb" data-icon="shuffle"></span><span class="b-name">Shuffle</span><span class="badge"></span>
+        </button>
+        <button class="booster" data-booster="undo" aria-label="Undo">
+          <span class="b-orb" data-icon="undo"></span><span class="b-name">Undo</span><span class="badge"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Home screen -->
+    <div id="home" class="hidden">
+      <div class="home-top">
+        <button class="chip glass fest-chip" id="home-fest" aria-label="Bloom Festival"><span data-icon="flower"></span><span id="home-tokens">0</span><i class="dot hidden"></i></button>
+        <button class="chip glass gift-chip hidden" id="home-gift" aria-label="Daily gift"><span data-icon="gift"></span></button>
+        <span class="top-spacer"></span>
+        <div class="chip glass" id="home-stars"></div>
+        <div class="chip glass" id="home-streak"></div>
+        <div class="chip glass coins"><span class="coin"></span><span id="home-coins">0</span></div>
+      </div>
+      <div class="logo">
+        <div class="logo-mark">
+          <i style="--c: #e4573d; --d: 0s"></i><i style="--c: #e8b23a; --d: 0.12s"></i><i style="--c: #7fa65a; --d: 0.24s"></i><i style="--c: #3a6ea5; --d: 0.36s"></i>
+        </div>
+        <h1 aria-label="Paper Hexa: Color Sort Puzzle"><span class="l1">Paper</span><span class="l2">Hexa</span></h1>
+        <p class="tagline">Color Sort Puzzle</p>
+      </div>
+      <div class="home-actions">
+        <button class="btn primary huge" id="home-play"></button>
+        <div class="home-pair">
+          <button class="btn gold" id="home-daily"></button>
+          <button class="btn zen" id="home-zen"></button>
+        </div>
+        <div class="home-row">
+          <button class="round-btn glass" data-go="levels"><span data-icon="map"></span><small>Levels</small></button>
+          <button class="round-btn glass" data-go="shop"><span data-icon="bag"></span><small>Shop</small></button>
+          <button class="round-btn glass" data-go="ach"><span data-icon="trophy"></span><small id="home-ach">Trophies</small></button>
+          <button class="round-btn glass" data-go="settings"><span data-icon="gear"></span><small>Settings</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="popups"></div>
+    <div id="modal" class="modal hidden"><div class="card" id="modal-card"></div></div>
+
+  </body>
+</html>

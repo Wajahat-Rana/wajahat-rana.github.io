@@ -1,0 +1,28 @@
+{
+    "loadingScreenType": "none",
+    "advertisement": {
+        "minimumDelayBetweenInterstitial": 60,
+        "banner": {
+            "disable": true
+        },
+        "interstitial": {
+            "preloadOnStart": "level_completed",
+            "placements": [
+                { "id": "level_completed" },
+                { "id": "level_failed" },
+                { "id": "zen_end" },
+                { "id": "pause_menu" }
+            ]
+        },
+        "rewarded": {
+            "preloadOnStart": "revive",
+            "placements": [
+                { "id": "revive" },
+                { "id": "double_coins" },
+                { "id": "free_coins" },
+                { "id": "booster" },
+                { "id": "shop_item" }
+            ]
+        }
+    }
+}
