@@ -3,10 +3,9 @@ import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { LIVE_SITE_URL } from './src/lib/site-url.ts';
 
-// Set SITE_URL in Cloudflare build settings once you know your URL
-// (e.g. https://neonforge.<your-account>.workers.dev or your custom domain).
-const site = process.env.SITE_URL || 'https://neonforge.example.workers.dev';
+const site = process.env.SITE_URL || LIVE_SITE_URL;
 
 export default defineConfig({
   site,

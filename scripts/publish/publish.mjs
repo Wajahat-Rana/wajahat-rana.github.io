@@ -1,65 +1,125 @@
 #!/usr/bin/env node
 /**
- * Publishes a game from its repo's portfolio/ folder and release builds. See docs/PUBLISHING.md.
+ * Checks or publishes a game from its repo's portfolio/ folder. See docs/PUBLISHING.md.
  *
- *   check  --game <dir> [--release <dir>]                                 validate only
- *   stage  --game <dir> --release <dir> --tag <t> --site <dir> --repo <r> --repo-id <n>
- *                                                                         write src/content/games/<slug>/
- *   upload --game <dir> --release <dir> --tag <t> --site <dir>             upload this release to R2
+ *   check   <game repo>   validate the art, game.yml and the builds it names
+ *   publish <game repo>   check, write src/content/games/<slug>/, build the site, upload the
+ *                         builds through the admin API, then commit and push (Cloudflare deploys)
  *
- * Each release's files have their own keys (games/<slug>/<version>/, versioned APK and hover
- * clip), so the live page keeps working while the new one deploys. "Live" is the page in the
- * site's last commit. Files that neither the live page nor this release use are deleted.
+ * Each version's files have their own keys (games/<slug>/<version>/, versioned APK and hover
+ * clip), so the live page keeps working until the new one deploys. Files that neither this
+ * version nor the pages in the game's last two commits use are deleted: the last commit may
+ * still be deploying, or its deploy may have failed, so the one before it can still be live.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { parseArgs } from 'node:util';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse, stringify } from 'yaml';
-import { STORAGE_BUDGET_BYTES } from '../../src/lib/storage.ts';
-import { GameError, loadGame, mb, versionOf } from './game.mjs';
-import { r2FromEnv } from './r2.mjs';
+import { LIVE_SITE_URL } from '../../src/lib/site-url.ts';
+import { GameError, loadGame, mb } from './game.mjs';
+import { SiteError, signIn } from './site-api.mjs';
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: Object.fromEntries(['game', 'release', 'tag', 'site', 'repo', 'repo-id'].map((k) => [k, { type: 'string' }])),
-});
-const [command] = positionals;
-const required = {
-  check: ['game'],
-  stage: ['game', 'release', 'tag', 'site', 'repo', 'repo-id'],
-  upload: ['game', 'release', 'tag', 'site'],
-}[command];
-if (!required || required.some((k) => !values[k])) {
-  console.error('Usage: publish.mjs check|stage|upload --game <dir> [--release <dir>] [--tag <t>] [--site <dir>] [--repo <owner/name> --repo-id <n>]');
+const SITE = fileURLToPath(new URL('../..', import.meta.url));
+const ASTRO = join(SITE, 'node_modules/astro/bin/astro.mjs');
+
+/** An expected stop: printed as a message, without a stack trace. */
+class PublishError extends Error {}
+
+const [command, gameArg] = process.argv.slice(2);
+if (!['check', 'publish'].includes(command) || !gameArg) {
+  console.error('Usage: npm run game:check -- <game repo>\n       npm run game:publish -- <game repo>');
   process.exit(2);
 }
 
-/** An expected refusal: printed as a message, without a stack trace. */
-class BudgetError extends Error {}
-
 try {
-  const game = await loadGame(values.game, values.release);
-  if (command === 'check') report(game);
-  if (command === 'stage') await stage(game, releaseOf(game, values.tag), values.site, { name: values.repo, id: repoId(values['repo-id']) });
-  if (command === 'upload') await upload(game, releaseOf(game, values.tag), values.site);
+  // npm runs scripts from this repo's root; resolve the path from where it was typed.
+  const game = await loadGame(resolve(process.env.INIT_CWD ?? process.cwd(), gameArg));
+  report(game);
+  if (command === 'publish') await publish(game);
 } catch (err) {
-  console.error(err instanceof GameError || err instanceof BudgetError ? err.message : err);
+  const expected = err instanceof GameError || err instanceof SiteError || err instanceof PublishError;
+  console.error(expected ? err.message : err);
   process.exit(1);
 }
 
-function report(game) {
-  const { meta, webgl, apk } = game;
-  console.log(`✓ ${meta.title} (${meta.slug}) meets the standard.`);
-  console.log(`  ${game.screenshots.length} screenshots, hover clip: ${game.hoverClip ? 'yes' : 'no'}`);
+function report({ meta, webgl, apk, screenshots, hoverClip }) {
+  console.log(`✓ ${meta.title} ${meta.version} (${meta.slug}) meets the standard.`);
+  console.log(`  ${screenshots.length} screenshots, hover clip: ${hoverClip ? 'yes' : 'no'}`);
   if (webgl) console.log(`  WebGL (${meta.webglOrientation}): ${webgl.files.length} files, ${mb(sum(webgl.files))}`);
   if (apk) console.log(`  APK: ${mb(apk.size)}`);
 }
 
-/** Where this release's files live: R2 keys plus the paths the page refers to. */
-function releaseOf(game, tag) {
-  const version = versionOf(tag);
-  const slug = game.meta.slug;
+async function publish(game) {
+  const { slug, title, version } = game.meta;
+  const folder = `src/content/games/${slug}`;
+  syncWithGitHub(folder);
+
+  const live = pageAt('HEAD', folder);
+  if (live === null) throw new PublishError(`Can't read ${folder}/index.md. Fix or remove it, then publish again.`);
+  if (live?.version === version) throw new PublishError(`${title} ${version} is already published. Raise version in game.yml.`);
+  // An unreadable older page never built, so it was never deployed: it has no files to keep.
+  const published = git('log', '-2', '--format=%H', '--', folder)
+    .split('\n')
+    .filter(Boolean)
+    .map((sha) => pageAt(sha, folder))
+    .filter(Boolean);
+
+  const site = (process.env.SITE_URL || LIVE_SITE_URL).replace(/\/$/, '');
+  const client = await signIn(site, await adminPassword(site));
+  const release = releaseOf(game);
+
+  try {
+    await stage(game, release, live, join(SITE, folder));
+    console.log('Building the site…');
+    try {
+      execFileSync(process.execPath, [ASTRO, 'build'], { cwd: SITE, stdio: 'inherit' });
+    } catch {
+      throw new PublishError('The site build failed (see above).');
+    }
+    await upload(client, game, release, published);
+  } catch (err) {
+    await rm(join(SITE, folder), { recursive: true, force: true });
+    if (live) git('checkout', 'HEAD', '--', folder);
+    if (!(err instanceof SiteError || err instanceof PublishError)) throw err;
+    throw new PublishError(`${err.message}\nNothing was committed, and the live page is unchanged.`);
+  }
+
+  git('add', '--', folder);
+  git('commit', '--quiet', '-m', `Publish ${title} ${version}`, '--', folder);
+  try {
+    git('push', '--quiet');
+  } catch {
+    try {
+      git('pull', '--rebase', '--autostash', '--quiet');
+      git('push', '--quiet');
+    } catch (err) {
+      throw new PublishError(
+        `${err.message}\nThe files are uploaded and the page is committed here, but not pushed. ` +
+          'Check `git status`, fix the problem, then `git push`: the site updates when the push succeeds.',
+      );
+    }
+  }
+  console.log(`✓ Pushed. Cloudflare deploys it in 1–3 minutes: ${site}/games/${slug}`);
+}
+
+/**
+ * Brings this repo up to date and makes sure the push will carry only this publish, to the branch
+ * Cloudflare deploys.
+ */
+function syncWithGitHub(folder) {
+  const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
+  if (branch !== 'main') throw new PublishError(`This repo is on branch "${branch}". Switch to main to publish.`);
+  if (git('status', '--porcelain', '--', folder)) throw new PublishError(`${folder} has uncommitted changes. Commit or discard them first.`);
+  git('pull', '--ff-only', '--quiet');
+  if (git('rev-list', '--count', '@{u}..HEAD') !== '0') {
+    throw new PublishError('This repo has commits that are not pushed yet. Push or undo them first, so a publish pushes only itself.');
+  }
+}
+
+/** Where this version's files live: their keys in the bucket plus the paths the page refers to. */
+function releaseOf(game) {
+  const { slug, version } = game.meta;
   const webglBuild = game.webgl ? `${slug}/${version}` : undefined;
   const apkFile = game.apk ? `${slug}/${slug}-v${version}.apk` : undefined;
   const hoverClip = game.hoverClip ? `${slug}/hover-${version}.mp4` : undefined;
@@ -68,34 +128,28 @@ function releaseOf(game, tag) {
     ...(apkFile ? [{ key: `apks/${apkFile}`, path: game.apk.path, size: game.apk.size }] : []),
     ...(hoverClip ? [{ key: `media/${hoverClip}`, path: game.hoverClip.path, size: game.hoverClip.size }] : []),
   ];
-  return { version, webglBuild, apkFile, hoverClip, items };
+  return { webglBuild, apkFile, hoverClip, items };
 }
 
-/** Frontmatter of the game's page in the site's last commit, or undefined for a new game. */
-function livePage(siteDir, slug) {
+/** Frontmatter of the game's page at a commit: undefined when the game isn't in it, null when it can't be read. */
+function pageAt(commit, folder) {
+  const path = `${commit}:${folder}/index.md`;
   try {
-    const text = execFileSync('git', ['-C', siteDir, 'show', `HEAD:src/content/games/${slug}/index.md`], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    return parse(/^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '') ?? {};
+    execFileSync('git', ['cat-file', '-e', path], { cwd: SITE, stdio: 'ignore' });
   } catch {
     return undefined;
   }
+  try {
+    const page = parse(/^---\r?\n([\s\S]*?)\r?\n---/.exec(git('show', path))?.[1] ?? '');
+    return page?.title ? page : null;
+  } catch {
+    return null;
+  }
 }
 
-/**
- * Replaces the game's folder in the site with what this release describes. A slug belongs to the repo
- * that first published it, matched by GitHub's repo ID so renaming or transferring the repo keeps it.
- */
-async function stage(game, release, siteDir, repo) {
+/** Replaces the game's folder with what this version describes. */
+async function stage(game, release, live, folder) {
   const { meta, images } = game;
-  const live = livePage(siteDir, meta.slug);
-  if (live?.sourceRepoId && live.sourceRepoId !== repo.id) {
-    throw new GameError([`The slug "${meta.slug}" belongs to ${live.sourceRepo}. Choose another slug in game.yml.`]);
-  }
-
-  const folder = join(siteDir, 'src/content/games', meta.slug);
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
   for (const image of images.all) await copyFile(image.path, join(folder, image.name));
@@ -108,13 +162,13 @@ async function stage(game, release, siteDir, repo) {
   // Field names and order follow src/content.config.ts.
   const frontmatter = {
     title: meta.title,
+    version: meta.version,
     tagline: meta.tagline,
     status: meta.status,
     platforms: [...platforms],
     genres: meta.genres,
     releaseDate: meta.releaseDate?.toISOString().slice(0, 10) ?? (live?.releaseDate ? String(live.releaseDate).slice(0, 10) : today),
     engine: meta.engine,
-    draft: live?.draft === true, // a game hidden in the CMS stays hidden
     featured: meta.featured,
     order: meta.order,
     accent: meta.accent,
@@ -130,65 +184,69 @@ async function stage(game, release, siteDir, repo) {
     webglOrientation: release.webglBuild ? meta.webglOrientation : undefined,
     controls: meta.controls,
     apkFile: release.apkFile,
-    apkVersion: release.apkFile ? release.version : undefined,
     apkSizeMB: game.apk ? Math.round(game.apk.size / 1024 ** 2) : undefined,
     minAndroid: meta.minAndroid,
     changelog: meta.changelog,
     links: Object.keys(meta.links).length ? meta.links : undefined,
-    sourceRepo: repo.name,
-    sourceRepoId: repo.id,
   };
   const defined = Object.fromEntries(Object.entries(frontmatter).filter(([, v]) => v !== undefined));
   await writeFile(join(folder, 'index.md'), `---\n${stringify(defined)}---\n\n${meta.description.trim()}\n`);
-  console.log(`Staged ${folder}`);
 }
 
 /**
- * Deletes the game's files that neither the live page nor this release use, then uploads
- * this release. Refuses before uploading when the bucket would pass the storage budget.
+ * Deletes the game's files that neither the published pages nor this version use, then uploads this
+ * version. The site refuses, before anything is uploaded, when it would pass the storage budget.
  */
-async function upload(game, release, siteDir) {
-  const slug = game.meta.slug;
-  const live = livePage(siteDir, slug);
-  const r2 = r2FromEnv();
+async function upload(client, game, release, published) {
+  const { slug } = game.meta;
+  const existing = (await Promise.all([`games/${slug}/`, `apks/${slug}/`, `media/${slug}/hover-`].map((p) => client.list(p)))).flat();
+  const incoming = new Set(release.items.map((i) => i.key));
+  const usedByPage = (page, key) =>
+    (page.webglBuild && key.startsWith(`games/${page.webglBuild}/`)) ||
+    (page.apkFile && key === `apks/${page.apkFile}`) ||
+    (page.hoverClip && key === `media/${page.hoverClip}`);
 
-  const owned = (key) => key.startsWith(`games/${slug}/`) || key.startsWith(`apks/${slug}/`) || key.startsWith(`media/${slug}/hover`);
-  const liveWebgl = live?.webgl ? `games/${live.webglBuild ?? slug}/` : undefined;
-  const usedByLive = (key) =>
-    (liveWebgl && key.startsWith(liveWebgl)) || key === `apks/${live?.apkFile}` || key === `media/${stripMedia(live?.hoverClip)}`;
-  const incomingKeys = new Set(release.items.map((i) => i.key));
-
-  const existing = await r2.list();
-  const unused = existing.filter((o) => owned(o.key) && !usedByLive(o.key) && !incomingKeys.has(o.key));
-  await r2.removeAll(unused.map((o) => o.key));
-
-  const removed = new Set(unused.map((o) => o.key));
-  const kept = sum(existing.filter((o) => !removed.has(o.key) && !incomingKeys.has(o.key)));
-  const incoming = sum(release.items);
-  if (kept + incoming > STORAGE_BUDGET_BYTES) {
-    throw new BudgetError(
-      `Storage budget: ${mb(kept)} is in use (including this game's live release), this release needs ${mb(incoming)}, ` +
-        `budget is ${mb(STORAGE_BUDGET_BYTES)}. Nothing was uploaded. Delete old builds or backups in /admin/files first.`,
-    );
-  }
+  const unused = existing.filter((o) => !incoming.has(o.key) && !published.some((page) => usedByPage(page, o.key)));
+  await client.removeAll(unused.map((o) => o.key));
+  await client.checkBudget(sum(release.items) - sum(existing.filter((o) => incoming.has(o.key))));
 
   let done = 0;
-  await r2.putAll(release.items, () => {
+  await client.putAll(release.items, () => {
     done++;
     if (done % 10 === 0 || done === release.items.length) console.log(`Uploaded ${done}/${release.items.length}`);
   });
-  console.log(`R2: ${unused.length} unused files removed, ${release.items.length} files (${mb(incoming)}) uploaded.`);
+  console.log(`Storage: ${unused.length} unused files removed, ${release.items.length} files (${mb(sum(release.items))}) uploaded.`);
 }
 
-// Function declarations: they are hoisted above the top-level await that uses them.
-function repoId(value) {
-  const id = Number(value);
-  if (!Number.isSafeInteger(id) || id <= 0) throw new GameError([`--repo-id must be a GitHub repo ID, got "${value}".`]);
-  return id;
+/** ADMIN_PASSWORD from the environment, or typed without echo. */
+function adminPassword(site) {
+  if (process.env.ADMIN_PASSWORD) return process.env.ADMIN_PASSWORD;
+  if (!process.stdin.isTTY) throw new PublishError('Set ADMIN_PASSWORD, or run this in a terminal to type it.');
+  process.stdout.write(`Admin password for ${site}: `);
+  return new Promise((done) => {
+    let password = '';
+    const onData = (chars) => {
+      for (const c of chars) {
+        if (c === '\u0003') process.exit(130); // Ctrl+C
+        if (c === '\r' || c === '\n') {
+          process.stdin.off('data', onData).setRawMode(false).pause();
+          process.stdout.write('\n');
+          return done(password);
+        }
+        password = c === '\u007f' || c === '\b' ? password.slice(0, -1) : password + c;
+      }
+    };
+    process.stdin.setRawMode(true).setEncoding('utf8');
+    process.stdin.on('data', onData).resume();
+  });
 }
 
-function stripMedia(path) {
-  return path?.replace(/^\/?(m\/|media\/)/, '');
+function git(...args) {
+  try {
+    return execFileSync('git', args, { cwd: SITE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch (err) {
+    throw new PublishError(`git ${args[0]} failed: ${err.stderr?.trim() || err.message}`);
+  }
 }
 
 function sum(items) {

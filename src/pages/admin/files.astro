@@ -1,12 +1,8 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { getGames } from '../../lib/games';
 
 export const prerender = false;
-
-const games = await getGames();
-const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
 ---
 
 <AdminLayout title="Files & backups">
@@ -15,8 +11,8 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
       <p class="kicker">Admin</p>
       <h1 class="mt-3 text-4xl font-bold text-ink">Files &amp; backups</h1>
       <p class="mt-3 max-w-2xl text-muted">
-        Everything here goes into your private Cloudflare R2 bucket. WebGL builds, APKs and media are served publicly via{' '}
-        <code class="text-brand">/g</code>, <code class="text-brand">/dl</code> and <code class="text-brand">/m</code>. Backups are only downloadable from this page.
+        Your private Cloudflare R2 bucket. Game builds, APKs and hover clips arrive with <code class="text-brand">npm run game:publish</code>{' '}
+        and are served publicly via <code class="text-brand">/g</code>, <code class="text-brand">/dl</code> and <code class="text-brand">/m</code>. Backups are only downloadable from this page.
       </p>
     </div>
     <div class="card w-full p-5 md:w-80" id="usage">
@@ -31,88 +27,7 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
     </div>
   </div>
 
-  <datalist id="game-slugs">
-    {gameOptions.map((g) => <option value={g.id}>{g.title}</option>)}
-  </datalist>
-
-  <div class="mt-10 grid gap-6 lg:grid-cols-2">
-    <!-- WebGL -->
-    <section class="card p-6" aria-labelledby="webgl-h">
-      <div class="flex items-center gap-3">
-        <span class="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><Icon name="globe" /></span>
-        <h2 id="webgl-h" class="text-xl font-bold text-ink">Upload WebGL build</h2>
-      </div>
-      <p class="mt-3 text-sm text-muted">
-        Pick the folder Unity produced (the one containing <code>index.html</code>, <code>Build/</code> and <code>TemplateData/</code>). Then tick{' '}
-        <em>Has a WebGL build</em> on the game in the CMS.
-      </p>
-      <form id="webgl-form" class="mt-5 space-y-4">
-        <label class="block">
-          <span class="mb-2 block text-sm text-muted">Game slug</span>
-          <input class="field" name="slug" list="game-slugs" required pattern="[a-z0-9][a-z0-9-]*" placeholder="my-game" />
-        </label>
-        <label class="block">
-          <span class="mb-2 block text-sm text-muted">Build folder</span>
-          <input class="field" type="file" name="folder" multiple required {...{ webkitdirectory: '' }} />
-        </label>
-        <label class="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" name="replace" checked class="accent-brand" /> Delete the previous build first
-        </label>
-        <button class="btn btn-primary"><Icon name="download" size={16} class="rotate-180" /> Upload build</button>
-      </form>
-      <div class="job mt-5 hidden"></div>
-    </section>
-
-    <!-- APK -->
-    <section class="card p-6" aria-labelledby="apk-h">
-      <div class="flex items-center gap-3">
-        <span class="grid size-10 place-items-center rounded-xl bg-hot/10 text-hot"><Icon name="smartphone" /></span>
-        <h2 id="apk-h" class="text-xl font-bold text-ink">Upload Android APK</h2>
-      </div>
-      <p class="mt-3 text-sm text-muted">After uploading, paste the shown <strong>APK file</strong> path and size into the game in the CMS.</p>
-      <form id="apk-form" class="mt-5 space-y-4">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label class="block">
-            <span class="mb-2 block text-sm text-muted">Game slug</span>
-            <input class="field" name="slug" list="game-slugs" required pattern="[a-z0-9][a-z0-9-]*" placeholder="my-game" />
-          </label>
-          <label class="block">
-            <span class="mb-2 block text-sm text-muted">Version</span>
-            <input class="field" name="version" required pattern="[0-9A-Za-z.\-]+" placeholder="1.0.0" />
-          </label>
-        </div>
-        <label class="block">
-          <span class="mb-2 block text-sm text-muted">APK file</span>
-          <input class="field" type="file" name="file" accept=".apk,.aab" required />
-        </label>
-        <button class="btn btn-primary"><Icon name="download" size={16} class="rotate-180" /> Upload APK</button>
-      </form>
-      <div class="job mt-5 hidden"></div>
-    </section>
-
-    <!-- Media -->
-    <section class="card p-6" aria-labelledby="media-h">
-      <div class="flex items-center gap-3">
-        <span class="grid size-10 place-items-center rounded-xl bg-ok/10 text-ok"><Icon name="play" /></span>
-        <h2 id="media-h" class="text-xl font-bold text-ink">Upload media</h2>
-      </div>
-      <p class="mt-3 text-sm text-muted">
-        Short muted MP4 loops for card hover previews (keep under ~5 MB), or any large file you want to link to. Paste the URL into the game's <em>Hover clip</em> field.
-      </p>
-      <form id="media-form" class="mt-5 space-y-4">
-        <label class="block">
-          <span class="mb-2 block text-sm text-muted">Folder (usually the game slug)</span>
-          <input class="field" name="slug" list="game-slugs" required pattern="[a-z0-9][a-z0-9-]*" placeholder="my-game" />
-        </label>
-        <label class="block">
-          <span class="mb-2 block text-sm text-muted">File</span>
-          <input class="field" type="file" name="file" required />
-        </label>
-        <button class="btn btn-outline"><Icon name="download" size={16} class="rotate-180" /> Upload media</button>
-      </form>
-      <div class="job mt-5 hidden"></div>
-    </section>
-
+  <div class="mt-10 max-w-2xl">
     <!-- Backup -->
     <section class="card p-6" aria-labelledby="backup-h">
       <div class="flex items-center gap-3">
@@ -126,7 +41,7 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
       <form id="backup-form" class="mt-5 space-y-4">
         <label class="block">
           <span class="mb-2 block text-sm text-muted">Project name</span>
-          <input class="field" name="slug" list="game-slugs" required pattern="[a-z0-9][a-z0-9-]*" placeholder="my-unity-project" />
+          <input class="field" name="slug" required pattern="[a-z0-9][a-z0-9-]*" placeholder="my-unity-project" />
         </label>
         <label class="block">
           <span class="mb-2 block text-sm text-muted">Archive (.zip / .7z / .tar.gz)</span>
@@ -205,7 +120,7 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
 </style>
 
 <script>
-  import { uploadFile, apiDelete, apiList, checkBudget, formatBytes, mapLimit } from '../../scripts/admin-upload';
+  import { uploadFile, apiDelete, apiList, formatBytes } from '../../scripts/admin-upload';
 
   // ---------- helpers ----------
   const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -244,99 +159,6 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
       },
     };
   }
-
-  const copyRow = (label: string, value: string) =>
-    `<div class="mt-2 flex items-center gap-2 text-ink"><span class="text-xs text-muted">${label}</span><code class="flex-1 truncate rounded bg-mist px-2 py-1">${esc(value)}</code><button type="button" class="copy rounded border border-line px-2 py-1 text-xs text-muted hover:text-ink" data-copy="${esc(value)}">Copy</button></div>`;
-
-  document.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button.copy');
-    if (b) {
-      navigator.clipboard.writeText(b.dataset.copy ?? '');
-      b.textContent = 'Copied';
-      setTimeout(() => (b.textContent = 'Copy'), 1200);
-    }
-  });
-
-  // ---------- WebGL ----------
-  const webglForm = document.getElementById('webgl-form') as HTMLFormElement;
-  webglForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const fd = new FormData(webglForm);
-    const slug = slugify(String(fd.get('slug')));
-    const input = webglForm.querySelector<HTMLInputElement>('input[type=file]')!;
-    const files = [...(input.files ?? [])].filter((f) => !/(^|\/)(\.DS_Store|Thumbs\.db)$/.test(f.webkitRelativePath || f.name));
-    const j = job(webglForm);
-    try {
-      if (!files.length) throw new Error('Choose the Unity build folder first.');
-      // Strip the top-level folder name so index.html lands at games/<slug>/index.html
-      const rel = (f: File) => (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name;
-      if (!files.some((f) => rel(f) === 'index.html')) {
-        throw new Error('No index.html at the top of that folder. Pick the folder Unity built (it contains index.html and Build/).');
-      }
-      const total = files.reduce((s, f) => s + f.size, 0);
-      const replace = Boolean(fd.get('replace'));
-      // Check the whole build first: a refusal halfway through would leave the live game broken.
-      await checkBudget(total, replace ? `games/${slug}/` : undefined);
-      if (replace) {
-        j.progress(0, 1, 'Removing previous build…');
-        await apiDelete({ prefix: `games/${slug}/` });
-      }
-      const done = new Map<File, number>();
-      let count = 0;
-      await mapLimit(files, 4, async (f) => {
-        await uploadFile(`games/${slug}/${rel(f)}`, f, (n) => {
-          done.set(f, n);
-          j.progress([...done.values()].reduce((a, b) => a + b, 0), total, `Uploading ${count}/${files.length} files…`);
-        });
-        count++;
-      });
-      j.ok(`Uploaded ${files.length} files (${formatBytes(total)}). <a class="underline" href="/g/${slug}/" target="_blank">Test the raw build</a> · <a class="underline" href="/play/${slug}" target="_blank">Play page</a> (needs <em>Has a WebGL build</em> ticked + a redeploy)`);
-    } catch (err) {
-      j.fail(err);
-    }
-  });
-
-  // ---------- APK ----------
-  const apkForm = document.getElementById('apk-form') as HTMLFormElement;
-  apkForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const fd = new FormData(apkForm);
-    const slug = slugify(String(fd.get('slug')));
-    const version = String(fd.get('version')).trim().replace(/[^0-9A-Za-z.\-]/g, '');
-    const file = fd.get('file') as File;
-    const ext = file.name.toLowerCase().endsWith('.aab') ? 'aab' : 'apk';
-    const name = `${slug}-v${version}.${ext}`;
-    const j = job(apkForm);
-    try {
-      await uploadFile(`apks/${slug}/${name}`, file, (n) => j.progress(n, file.size, 'Uploading…'));
-      j.ok(
-        `APK uploaded.` +
-          copyRow('APK file', `${slug}/${name}`) +
-          copyRow('Version', version) +
-          copyRow('Size (MB)', String(Math.round(file.size / 1048576))) +
-          `<p class="mt-3"><a class="underline" href="/dl/${slug}/${name}">Test download link</a></p>`,
-      );
-    } catch (err) {
-      j.fail(err);
-    }
-  });
-
-  // ---------- Media ----------
-  const mediaForm = document.getElementById('media-form') as HTMLFormElement;
-  mediaForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const fd = new FormData(mediaForm);
-    const slug = slugify(String(fd.get('slug')));
-    const file = fd.get('file') as File;
-    const name = file.name.replace(/[^A-Za-z0-9._-]+/g, '-');
-    const j = job(mediaForm);
-    try {
-      await uploadFile(`media/${slug}/${name}`, file, (n) => j.progress(n, file.size, 'Uploading…'));
-      j.ok(`Uploaded.` + copyRow('URL', `/m/${slug}/${name}`));
-    } catch (err) {
-      j.fail(err);
-    }
-  });
 
   // ---------- Backup ----------
   const backupForm = document.getElementById('backup-form') as HTMLFormElement;
@@ -385,26 +207,32 @@ const gameOptions = games.map((g) => ({ id: g.id, title: g.data.title }));
         tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-muted">Nothing here yet.</td></tr>`;
         return;
       }
-      // WebGL builds have many files: group them by game folder.
+      // WebGL builds have many files: group them by build folder, the folder holding index.html
+      // (games/<slug>/<version>/). Longest first, so a version folder wins over its game folder.
       if (currentPrefix === 'games/') {
+        const roots = objects
+          .filter((o) => o.key.endsWith('/index.html'))
+          .map((o) => o.key.slice('games/'.length, -'index.html'.length))
+          .sort((a, b) => b.length - a.length);
         const groups = new Map<string, { size: number; files: number; uploaded: string }>();
         for (const o of objects) {
-          const slug = o.key.split('/')[1];
-          const g = groups.get(slug) ?? { size: 0, files: 0, uploaded: o.uploaded };
+          const path = o.key.slice('games/'.length);
+          const build = (roots.find((r) => path.startsWith(r)) ?? `${path.split('/')[0]}/`).slice(0, -1);
+          const g = groups.get(build) ?? { size: 0, files: 0, uploaded: o.uploaded };
           g.size += o.size;
           g.files++;
           if (o.uploaded > g.uploaded) g.uploaded = o.uploaded;
-          groups.set(slug, g);
+          groups.set(build, g);
         }
         tbody.innerHTML = [...groups]
           .map(
-            ([slug, g]) => `<tr class="border-b border-line/60">
-              <td class="py-3 pr-4 text-ink">${esc(slug)}/ <span class="text-xs text-muted">(${g.files} files)</span></td>
+            ([build, g]) => `<tr class="border-b border-line/60">
+              <td class="py-3 pr-4 text-ink">${esc(build)}/ <span class="text-xs text-muted">(${g.files} files)</span></td>
               <td class="py-3 pr-4 text-muted">${formatBytes(g.size)}</td>
               <td class="py-3 pr-4 text-muted">${new Date(g.uploaded).toLocaleString()}</td>
               <td class="py-3 text-right whitespace-nowrap">
-                <a class="mr-3 text-brand hover:underline" href="/g/${esc(slug)}/" target="_blank">Open</a>
-                <button class="del text-hot hover:underline" data-prefix="games/${esc(slug)}/">Delete</button>
+                <a class="mr-3 text-brand hover:underline" href="/g/${esc(build)}/index.html" target="_blank">Open</a>
+                <button class="del text-hot hover:underline" data-prefix="games/${esc(build)}/">Delete</button>
               </td></tr>`,
           )
           .join('');

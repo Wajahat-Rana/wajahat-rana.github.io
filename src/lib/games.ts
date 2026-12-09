@@ -3,9 +3,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Game = CollectionEntry<'games'>;
 export type Post = CollectionEntry<'devlog'>;
 
-/** Published games. Drafts (Hidden in the CMS) only appear in local dev. */
+/** Every game, featured first, then by order and newest release. */
 export async function getGames(): Promise<Game[]> {
-  const games = await getCollection('games', (g) => import.meta.env.DEV || !g.data.draft);
+  const games = await getCollection('games');
   return games.sort((a, b) => {
     if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
     if (a.data.order !== b.data.order) return a.data.order - b.data.order;

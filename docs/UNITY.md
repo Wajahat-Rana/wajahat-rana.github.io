@@ -13,26 +13,17 @@ In **File → Build Profiles** (or Build Settings), switch the platform to **Web
 
 Also check **Player Settings → Resolution and Presentation**:
 - Use the **Default** or **Minimal** WebGL template. The site's player page wraps the build in an iframe with its own toolbar and fullscreen button.
-- If the game targets phones in portrait, set the game's **WebGL orientation** to *portrait* in the CMS.
+- Set `webglOrientation` in the game's `portfolio/game.yml` to the shapes the build supports: `landscape`, `portrait` or `both`.
 
 Tips:
 - Keep the first download small: strip unused packages, crunch-compress textures, and use **IL2CPP Code Optimization: Disk Size** for release builds.
-- Test locally with `npm run preview`, which uses Cloudflare's real runtime, after uploading at `/admin/files`.
 
-## Upload the build
-1. Build into a folder such as `Builds/WebGL/`. It contains `index.html`, `Build/` and `TemplateData/`.
-2. Open `/admin/files` → **Upload WebGL build**.
-3. Enter the game slug and choose that folder. Leave "Delete the previous build first" ticked.
-4. In the CMS, tick **Has a WebGL build** on the game and save.
+## Publish
+1. Build WebGL into a folder such as `Builds/WebGL/` (it contains `index.html`, `Build/` and `TemplateData/`), and/or build a **release APK** (`.apk`, not `.aab`) signed with your keystore. Players can't install `.aab` files directly.
+2. Point `webgl` and `apk` in `portfolio/game.yml` at them, and raise `version`.
+3. From this repo: `npm run game:publish -- ../My-Unity-Game` ([PUBLISHING.md](PUBLISHING.md)).
 
-The build is then playable at `/play/<slug>`. The raw build is at `/g/<slug>/`.
-
-## Android APK
-1. Build a **release APK** (`.apk`, not `.aab`) signed with your keystore. Players can't install `.aab` files directly.
-2. Upload it at `/admin/files` → **Upload Android APK** with the version number.
-3. Paste the shown **APK file** path, version and size into the game in the CMS.
-
-The game page then shows a Download APK button and a QR code for desktop visitors.
+The build is then playable at `/play/<slug>`, and the game page shows a Download APK button with a QR code for desktop visitors.
 
 ## Backups
 - **Version history:** a private GitHub repo per project, with [unity.gitignore](unity.gitignore) as its `.gitignore`.

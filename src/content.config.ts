@@ -27,6 +27,7 @@ const games = defineCollection({
   }),
   schema: z.object({
     title: z.string(),
+    version: z.string(), // the published version, from the game's game.yml
     tagline: z.string().default(''),
     genres: z.array(z.string()).default([]),
     platforms: z.array(z.enum(PLATFORMS)).default([]),
@@ -34,7 +35,6 @@ const games = defineCollection({
     releaseDate: z.coerce.date().optional().nullable(),
     engine: z.string().default('Unity'),
     featured: z.boolean().default(false),
-    draft: z.boolean().default(false), // hidden on the live site (still shown in local dev)
     order: z.number().default(100),
     accent: optionalString, // hex colour used for glows on the game page
 
@@ -46,10 +46,10 @@ const games = defineCollection({
     screenshots: z.array(z.string()).nullable().default([]).transform((v) => v ?? []),
 
     trailerYouTubeId: optionalString,
-    hoverClip: optionalString, // R2 media path, e.g. <slug>/hover.mp4 (uploaded via /admin/files)
+    hoverClip: optionalString, // R2 media path, e.g. <slug>/hover-1.0.0.mp4
 
-    // WebGL: build in R2 at games/<webglBuild>/ (index.html at its root). The publish pipeline sets
-    // webglBuild to "<slug>/<version>" so each release has its own folder; manual uploads use "<slug>".
+    // WebGL: build in R2 at games/<webglBuild>/ (index.html at its root), "<slug>/<version>",
+    // so each version has its own folder.
     webgl: z.boolean().default(false),
     webglBuild: optionalString,
     webglOrientation: z.enum(ORIENTATIONS).default('landscape'),
@@ -57,15 +57,11 @@ const games = defineCollection({
 
     // Android APK uploaded to R2 at apks/<slug>/<file>.apk
     apkFile: optionalString,
-    apkVersion: optionalString,
     apkSizeMB: z.number().optional().nullable(),
     minAndroid: optionalString,
     changelog: optionalString,
 
     links: links.nullish().transform((v) => v ?? links.parse({})),
-    // Set by the publish pipeline. The ID owns the slug: it survives renames and transfers; the name is informational.
-    sourceRepo: optionalString,
-    sourceRepoId: z.number().int().optional().nullable(),
   }),
 });
 

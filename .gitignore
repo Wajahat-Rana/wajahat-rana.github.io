@@ -27,6 +27,3 @@ pnpm-debug.log*
 .dev.vars
 .wrangler/
 
-# publish pipeline working folders (scripts/publish)
-.game/
-.release/

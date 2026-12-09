@@ -1,64 +1,60 @@
 # Publishing a game
 
-A game is published from its own repo. Its `portfolio/` folder holds the art and text,
-and a GitHub release holds the builds. The **Publish game** workflow in this repo turns
-them into a game page plus files in R2, and Cloudflare deploys the result.
-
-New to this? [SHOWCASE_GUIDE.md](SHOWCASE_GUIDE.md) covers the whole path, from setting up a computer
-to a live page, including making the assets.
+A game is published from your computer with one command in this repo. It reads the game repo's
+`portfolio/` folder and the builds its `game.yml` points to, and the site's admin password is the
+only credential it needs.
 
 ```
-game repo                             this repo (Publish game workflow)
-├─ portfolio/   art + game.yml   ──►  1. check against docs/ASSET_STANDARD.md
-└─ release v1.2.0                     2. write src/content/games/<slug>/
-   ├─ MyGame-WebGL.zip           ──►  3. build the site (stops here if anything breaks)
-   └─ my-game.apk                     4. upload this release's files to R2
-                                      5. commit → Cloudflare deploys (1–3 min)
+game repo                              this repo: npm run game:publish -- ../My-Game
+├─ portfolio/  art + game.yml    ──►   1. check against docs/ASSET_STANDARD.md
+├─ dist/ or Builds/WebGL/ (build)      2. write src/content/games/<slug>/
+└─ Builds/my-game.apk                  3. build the site (stops here if anything breaks)
+                                       4. upload the builds and hover clip to R2 through the site
+                                       5. commit and push → Cloudflare deploys (1–3 min)
 ```
 
-The workflow refuses, before uploading anything, when R2 would pass the 8 GB storage
-budget. See "Staying on the free plan" in the README.
+A failed step leaves the live site as it was: nothing is committed, and the page folder goes back
+to its last commit.
 
-## Each release
+## Set up a computer (once)
 
-1. Update `portfolio/` if the art or text changed, and commit.
-2. On GitHub, open **Releases → Draft a new release**. Use a tag like `v1.2.0` and attach:
-   - the WebGL build as **one .zip** (the folder Unity built, with `index.html` inside);
-   - the **.apk**.
-
-   Attach either one, or both.
-3. Publish the release. With the trigger set up (below), the game is live in about
-   5 minutes. Without it, start the workflow yourself:
+1. Install **Node.js 24** (<https://nodejs.org>) and **Git** (<https://git-scm.com>), signed in to a
+   GitHub account that can push to this repo.
+2. Clone this repo next to your game repos and install:
    ```sh
-   gh workflow run publish-game.yml --repo Wajahat-Rana/Portfolio-Website \
-     -f repo=Wajahat-Rana/My-Game -f tag=v1.2.0
+   git clone https://github.com/Wajahat-Rana/Portfolio-Website.git
+   cd Portfolio-Website && npm install
    ```
-   Or use this repo's **Actions → Publish game → Run workflow**.
+3. Know the site's **admin password** (the one for `/admin/files`). The publish command asks for it.
 
-Progress and errors are in this repo's **Actions** tab. A failed run never changes the
-live site. Re-run it from there once the problem is fixed.
-
-- **Versions:** each release's files get their own names (`games/<slug>/<version>/`, the
-  versioned APK and hover clip). The live page keeps working while the new one deploys, and
-  browsers never mix cached files from two builds. The next release deletes the files that
-  the live page no longer uses, so R2 holds at most two releases per game.
-- **The page follows `game.yml`:** each release rewrites the game's page from `portfolio/`,
-  replacing edits made in the CMS. Two things carry over: a game hidden in the CMS stays
-  hidden, and the first release date stays unless `game.yml` sets `releaseDate`.
-- **One repo per slug:** a slug belongs to the repo that first published it, matched by
-  GitHub's repo ID. Renaming the repo or moving it to another account keeps the slug; another
-  repo using the same slug is refused.
-- **Builds:** a release needs a WebGL zip or an APK, and no single file may be over 512 MB.
-- **Queue:** one publish runs at a time. If two more releases arrive during a run, GitHub
-  keeps only the newest waiting one: re-run the other from the Actions tab.
-
-Check a game before releasing it (from this repo):
+To make the assets with Claude Code, also install the Claude Code setup from the private repo
+`RanaWajahatSaleem/claude-setup`:
 
 ```sh
-npm run game:check -- --game ../My-Game --release path/to/folder-with-zip-and-apk
+git clone https://github.com/RanaWajahatSaleem/claude-setup.git ~/claude-setup
+cd ~/claude-setup && ./install.sh          # Windows: .\install.ps1
 ```
 
-## The portfolio folder
+## Make the build portable (once per game)
+
+The site serves a WebGL build from `/g/<slug>/<version>/` inside its play page, not from the
+domain root. Before the first publish:
+
+- **Relative paths.** Vite: `base: './'` in `vite.config.ts`. Unity builds are relative already; see
+  [UNITY.md](UNITY.md) for its settings. A build with `/assets/...` URLs shows a blank page on the site.
+- **Fills the window** at any size and shape, including a short landscape window (about 960×540) and a
+  phone either way round. Menus must not clip.
+- **Runs muted** for automated capture: a `?mute=1` URL flag (or equivalent) that starts no audio.
+- **A capture hook** (web games): a dev/test object such as `window.__game` that can start a run and
+  steer the player, so screenshots and clips show real play. Dusk Signal's `botPilot` is the model.
+  Unity WebGL games need a small `.jslib` bridge for the same.
+
+## Make the assets
+
+Open Claude Code in the game repo and ask: **"Make the portfolio assets for this game."** The
+`game-marketing-assets` skill reads [ASSET_STANDARD.md](ASSET_STANDARD.md) and this file, shows
+samples for your approval, captures real gameplay, records the hover clip, writes `game.yml` and runs
+`game:check`. Without Claude Code, make the same files by hand; `game:check` tells you what's off.
 
 ```
 portfolio/
@@ -68,29 +64,32 @@ portfolio/
   hover.mp4 (optional)
 ```
 
-Sizes, counts and file limits are in [ASSET_STANDARD.md](ASSET_STANDARD.md). Any other
-file in the folder is an error.
+Sizes, counts and file limits are in [ASSET_STANDARD.md](ASSET_STANDARD.md). Any other file in the
+folder is an error.
 
 ### game.yml
 
 ```yaml
-slug: my-game                 # URL and folder name; never change it after the first release
+slug: my-game                 # URL and folder name; never change it after the first publish
 title: My Game
+version: 1.2.0                # raise it for every publish
+webgl: Builds/WebGL           # the WebGL build folder (index.html at its top), relative to the game repo
+apk: Builds/my-game.apk       # a signed .apk, relative to the game repo; webgl and/or apk
 tagline: One punchy sentence for cards.     # 120 characters max
 genres: [Puzzle, Arcade]
-webglOrientation: both        # landscape | portrait | both; required when the release has a WebGL zip
+webglOrientation: both        # landscape | portrait | both; required with webgl
 controls: Tap or click to jump.
 description: |
   Markdown shown on the game page.
 
 # Optional
 status: released              # released | early-access | in-development | prototype | game-jam
-releaseDate: 2026-12-04       # default: the first release's date
+releaseDate: 2026-12-04       # default: the first publish's date
 engine: Unity 6               # default: Unity
 featured: false               # pins it first on the home page
 order: 100                    # lower comes first
 accent: '#1f8fff'             # game page header background, under white text: mid-to-dark (contrast ≥ 3:1)
-platforms: [ios]              # only platforms the release can't show; web and android are added from the builds
+platforms: [ios]              # only platforms the builds can't show; web and android are added from them
 minAndroid: '7.0'
 changelog: Fixed the jump on small phones.
 trailerYouTubeId: dQw4w9WgXcQ
@@ -102,66 +101,53 @@ links:
   github: https://…
 ```
 
-A misspelt key is an error, so a typo can't silently drop a field.
+A misspelt key is an error, so a typo can't silently drop a field. Two things are easy to get wrong:
 
-## One-time setup
+- **`accent`** is the background of the game page's header, under white text. Use a mid-to-dark
+  colour, not the game's neon highlight.
+- **Real screenshots only.** No mock-ups, captions or frames; the site adds its own frame.
 
-### 1. R2 key (this repo)
+## Check, then publish
 
-1. Cloudflare dashboard → **R2 → Manage API tokens → Create API token**.
-2. Permission **Object Read & Write**, applied to the bucket **studio-files** only.
-3. Copy the **Access Key ID**, the **Secret Access Key**, and your **Account ID** (it
-   is part of the endpoint shown, `https://<account-id>.r2.cloudflarestorage.com`).
-4. Add them as secrets of this repo (**Settings → Secrets and variables → Actions**),
-   or with the GitHub CLI:
-   ```sh
-   gh secret set R2_ACCOUNT_ID        --repo Wajahat-Rana/Portfolio-Website
-   gh secret set R2_ACCESS_KEY_ID     --repo Wajahat-Rana/Portfolio-Website
-   gh secret set R2_SECRET_ACCESS_KEY --repo Wajahat-Rana/Portfolio-Website
-   ```
+From this repo:
 
-### 2. Release trigger (each game repo, optional)
+```sh
+npm run game:check -- ../My-Game       # art, game.yml and the builds; changes nothing
+npm run game:publish -- ../My-Game     # check, then publish
+```
 
-Skip this if you prefer to start the workflow by hand.
+`game:publish` asks for the admin password (or reads `ADMIN_PASSWORD` from the environment), then
+prints each step. When it says **Pushed**, the page is live within a few minutes: open the game page
+and the play page on a desktop and a phone.
 
-1. Create a GitHub **fine-grained token**
-   (<https://github.com/settings/personal-access-tokens/new>). Under repository access,
-   choose **Only select repositories → Portfolio-Website**, with the permission
-   **Contents: Read and write** (GitHub requires that permission to start the workflow).
-   Note its expiry date: publishing stops when it expires.
+Commit `portfolio/` (and `tools/marketing/`, if the skill made it) in the game repo as usual.
 
-   GitHub needs that permission to start the workflow, but it also lets the token change
-   this repo's files. A copy sits in every game repo, so set an expiry (90 days is
-   reasonable) rather than none, and only add it to repos whose workflows you control.
-2. In each game repo, copy [templates/portfolio-release.yml](templates/portfolio-release.yml)
-   to `.github/workflows/portfolio-release.yml`, then add the token as its secret:
-   ```sh
-   gh secret set PORTFOLIO_TOKEN --repo Wajahat-Rana/My-Game
-   ```
-
-### 3. Private game repos (only if any are private)
-
-The workflow can read public game repos as they are. Private ones need a token:
-
-1. **Sign in as the account that owns the game repos** (Wajahat-Rana). A token made by a
-   collaborator account can't read another account's private repos, however much access
-   that collaborator has.
-2. Create a **fine-grained** token (<https://github.com/settings/personal-access-tokens/new>):
-   name `portfolio-read-games`, expiry about a year, resource owner Wajahat-Rana,
-   **Only select repositories** → the private game repos, **Contents: Read-only** (GitHub
-   adds Metadata: Read-only). Not a classic token: its `repo` scope can write to every repo.
-3. Add it to this repo: `gh secret set GAME_REPOS_TOKEN --repo Wajahat-Rana/Portfolio-Website`,
-   or **Settings → Secrets and variables → Actions**.
-
-For each new private game, edit the token and add the repo to it; the value stays the same.
+- **Updates:** rebuild the game or change `portfolio/`, raise `version`, publish again. Every publish
+  needs a new version, even for a text fix: one version's files never change once they're live. The
+  page always follows `game.yml`; the first publish date stays unless `releaseDate` is set.
+- **Versions:** each version's files get their own names in R2 (`games/<slug>/<version>/`, the versioned
+  APK and hover clip), so the live page keeps working while the new one deploys and browsers never mix
+  two builds. A publish keeps the files of the game's two previous publishes (the latest may still be
+  deploying) and deletes older ones, so R2 holds at most three versions per game.
+- **Storage:** the site refuses an upload that would take R2 past its 8 GB budget, before anything is
+  uploaded (README, "Staying on the free plan"). No single build file may be over 512 MB.
 
 ## Removing a game
 
-Delete `src/content/games/<slug>/` (or the game in `/admin/`). Then, in `/admin/files`,
-delete `games/<slug>/`, `apks/<slug>/` and `media/<slug>/` to free the storage.
+Delete `src/content/games/<slug>/`, commit and push. Then, in `/admin/files`, delete its build in the
+**WebGL builds** tab and its files in **APKs** and **Media** to free the storage.
 
-## Costs
+## Troubleshooting
 
-This repo is private, so each run uses GitHub Actions minutes: about 4 of the 2,000
-free minutes a month. Public game repos' trigger runs are free. Each publish is one
-Cloudflare build, out of 3,000 free build minutes a month.
+| Symptom | Cause and fix |
+|---|---|
+| Play page is blank | Absolute asset paths (see "Make the build portable"), or `webgl` points one folder too high or low |
+| Menu or title cut off in the play page | The game's layout doesn't handle short windows; test at 960×540 |
+| `game:check`: accent too light | Pick a darker `accent` |
+| "Sign-in failed: wrong admin password?" | Type the production admin password, not the one in `.dev.vars` |
+| "Storage budget reached" | R2 is near its 8 GB budget; delete old builds or backups in `/admin/files` |
+| "is already published" | Raise `version` in `game.yml` |
+| "has uncommitted changes" | Someone edited `src/content/games/<slug>/` by hand; commit or discard that first |
+| "is on branch …" or "commits that are not pushed yet" | Publish from `main`, with your own commits pushed first, so a publish pushes only itself |
+| `git pull` or `git push` failed | Sign Git in to an account with write access to this repo, or resolve the local conflict. If the publish says it's committed but not pushed, run `git push` once it's fixed |
+| Headless renders come out black | See the skill's `references/gotchas.md` (software GL, canvas size limits) |

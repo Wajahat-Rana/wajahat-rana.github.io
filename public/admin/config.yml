@@ -1,6 +1,7 @@
 # Sveltia CMS configuration — https://sveltiacms.app/en/docs
 # Content lives in this Git repo. Saving in the CMS commits to GitHub,
 # and Cloudflare rebuilds the site automatically.
+# Games are not edited here: they are published from their own repos (docs/PUBLISHING.md).
 
 backend:
   name: github
@@ -9,102 +10,11 @@ backend:
 
 logo_url: /favicon.svg
 
-# Site-wide uploads (studio settings). Game / devlog images are stored next to each entry.
+# Site-wide uploads (studio settings). Devlog images are stored next to each post.
 media_folder: /public/uploads
 public_folder: /uploads
 
 collections:
-  # ------------------------------------------------------------------ GAMES
-  - name: games
-    label: Games
-    label_singular: Game
-    icon: sports_esports
-    folder: /src/content/games
-    path: '{{slug}}/index'
-    media_folder: ''
-    public_folder: ''
-    extension: md
-    format: frontmatter
-    create: true
-    slug: '{{title}}'
-    summary: '{{title}} — {{status}}'
-    sortable_fields: [order, title, releaseDate]
-    thumbnail: cover
-    fields:
-      - { name: title, label: Title, widget: string }
-      - { name: tagline, label: Tagline, widget: string, hint: 'One punchy sentence shown on cards.' }
-      - name: status
-        label: Status
-        widget: select
-        default: released
-        options:
-          - { label: Released, value: released }
-          - { label: Early Access, value: early-access }
-          - { label: In Development, value: in-development }
-          - { label: Prototype, value: prototype }
-          - { label: Game Jam, value: game-jam }
-      - name: platforms
-        label: Platforms
-        widget: select
-        multiple: true
-        options:
-          - { label: Web (WebGL), value: web }
-          - { label: Android, value: android }
-          - { label: iOS, value: ios }
-          - { label: Windows, value: windows }
-          - { label: macOS, value: mac }
-          - { label: Linux, value: linux }
-      - { name: genres, label: Genres, widget: list, hint: 'e.g. Racing, Puzzle, Arcade' }
-      - { name: releaseDate, label: Release date, widget: datetime, time_format: false, format: 'YYYY-MM-DD', required: false }
-      - { name: engine, label: Engine, widget: string, default: Unity }
-      - { name: draft, label: Hidden (draft), widget: boolean, default: false, hint: 'Hidden games are not shown on the live site. Turn this off to publish.' }
-      - { name: featured, label: Featured on home page, widget: boolean, default: false }
-      - { name: order, label: Sort order, widget: number, default: 100, value_type: int, hint: 'Lower numbers appear first.' }
-      - { name: accent, label: Accent colour, widget: color, required: false, hint: 'Background of the game page header, under white text: pick a mid-to-dark colour.' }
-
-      # Sizes and counts: docs/ASSET_STANDARD.md. The build rejects a published game that doesn't match.
-      - { name: icon, label: 'Icon (square, 1024×1024)', widget: image }
-      - { name: cover, label: 'Cover (16:9, 1920×1080)', widget: image }
-      - { name: poster, label: 'Poster (2:3, 800×1200)', widget: image, hint: 'Shown on game cards and the home page.' }
-      - { name: logo, label: 'Logo (transparent PNG, optional)', widget: image, required: false }
-      - { name: screenshots, label: Screenshots, widget: image, multiple: true, required: false, hint: '4 or 6 landscape (1920×1080) and/or 4 portrait (1080×1920).' }
-      - { name: trailerYouTubeId, label: YouTube trailer ID, widget: string, required: false, hint: 'The part after watch?v= in the URL.' }
-      - { name: hoverClip, label: Hover clip, widget: string, required: false, hint: '2:3 muted MP4 loop, 600×900, max 1 MB. Upload in /admin/files → Media, then paste its path, e.g. my-game/hover.mp4' }
-
-      - { name: webgl, label: Has a WebGL build, widget: boolean, default: false, hint: 'Upload the build in /admin/files first.' }
-      - { name: webglBuild, label: WebGL build folder, widget: string, required: false, hint: 'Leave empty for a build uploaded in /admin/files. Set by the publish pipeline.' }
-      - name: webglOrientation
-        label: WebGL orientation
-        widget: select
-        default: landscape
-        options:
-          - { label: Landscape, value: landscape }
-          - { label: Portrait, value: portrait }
-          - { label: Both (fills any screen), value: both }
-      - { name: controls, label: Controls, widget: string, required: false, hint: 'e.g. WASD to move · Space to jump' }
-
-      - { name: apkFile, label: APK file, widget: string, required: false, hint: 'Shown after uploading in /admin/files, e.g. my-game/my-game-v1.0.0.apk' }
-      - { name: apkVersion, label: APK version, widget: string, required: false }
-      - { name: apkSizeMB, label: APK size (MB), widget: number, value_type: int, required: false }
-      - { name: minAndroid, label: Minimum Android version, widget: string, required: false }
-      - { name: changelog, label: Changelog, widget: text, required: false }
-
-      - name: links
-        label: Links
-        widget: object
-        collapsed: true
-        required: false
-        fields:
-          - { name: playStore, label: Google Play URL, widget: string, required: false }
-          - { name: appStore, label: App Store URL, widget: string, required: false }
-          - { name: itch, label: itch.io URL, widget: string, required: false }
-          - { name: steam, label: Steam URL, widget: string, required: false }
-          - { name: github, label: GitHub URL, widget: string, required: false }
-
-      - { name: sourceRepo, label: Source repo, widget: hidden, required: false }
-      - { name: sourceRepoId, label: Source repo ID, widget: hidden, required: false }
-      - { name: body, label: Description, widget: markdown }
-
   # ------------------------------------------------------------------ DEVLOG
   - name: devlog
     label: Devlog
@@ -126,14 +36,7 @@ collections:
       - { name: excerpt, label: Excerpt, widget: text }
       - { name: cover, label: Cover image, widget: image, required: false }
       - { name: tags, label: Tags, widget: list, required: false }
-      - name: game
-        label: Related game
-        widget: relation
-        collection: games
-        value_field: '{{slug}}'
-        search_fields: [title]
-        display_fields: [title]
-        required: false
+      - { name: game, label: Related game, widget: string, required: false, hint: 'The game''s slug, e.g. dusk-signal.' }
       - { name: draft, label: Draft, widget: boolean, default: false }
       - { name: body, label: Body, widget: markdown }
 

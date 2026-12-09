@@ -27,14 +27,13 @@ export async function listObjects(bucket: R2Bucket, prefix = ''): Promise<Stored
 
 /**
  * Error message when writing `bytes` would push the bucket past the budget, otherwise null.
- * `replacing` is the key, or the folder (ending in "/"), that the upload overwrites:
- * its current size is not counted. Unfinished multipart uploads are invisible to
- * list() and are not counted either; R2 expires them after 7 days.
+ * `replacing` is the key the upload overwrites: its current size is not counted.
+ * Unfinished multipart uploads are invisible to list() and are not counted either;
+ * R2 expires them after 7 days.
  */
 export async function budgetError(bucket: R2Bucket, bytes: number, replacing?: string): Promise<string | null> {
-  const replaced = (key: string) => (replacing?.endsWith('/') ? key.startsWith(replacing) : key === replacing);
   const objects = await listObjects(bucket);
-  const used = objects.reduce((sum, o) => sum + (replaced(o.key) ? 0 : o.size), 0);
+  const used = objects.reduce((sum, o) => sum + (o.key === replacing ? 0 : o.size), 0);
   if (used + bytes <= STORAGE_BUDGET_BYTES) return null;
   const gb = (n: number) => `${(n / 1024 ** 3).toFixed(2)} GB`;
   return `Storage budget reached: ${gb(used)} used, this upload needs ${gb(bytes)}, budget is ${gb(STORAGE_BUDGET_BYTES)} (R2 bills past 10 GB). Delete old builds or backups first.`;

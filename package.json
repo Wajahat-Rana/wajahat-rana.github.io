@@ -14,7 +14,8 @@
     "generate-types": "wrangler types",
     "backup:unity": "bash scripts/backup-unity.sh",
     "game:check": "node scripts/publish/publish.mjs check",
-    "astro": "astro"
+    "astro": "astro",
+    "game:publish": "node scripts/publish/publish.mjs publish"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.6",
@@ -33,7 +34,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/qrcode": "^1.5.6",
-    "aws4fetch": "^1.0.20",
     "image-size": "^2.3.0",
     "typescript": "^6.0.3",
     "yaml": "^2.9.1"

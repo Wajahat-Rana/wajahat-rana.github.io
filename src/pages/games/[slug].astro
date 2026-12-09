@@ -15,7 +15,7 @@ import { requireImage, resolveImage, iconOf, screenshotsOf, assertAssetStandard 
 
 export async function getStaticPaths() {
   const games = await getGames();
-  games.filter((g) => !g.data.draft).forEach(assertAssetStandard);
+  games.forEach(assertAssetStandard);
   return games.map((game) => ({ params: { slug: game.id }, props: { game, all: games } }));
 }
 
@@ -189,7 +189,7 @@ const jsonLd = {
             <div class="rounded-[20px] bg-grass px-6 py-4 text-white">
               <h2 class="text-2xl !text-white">Get it on Android</h2>
               <p class="text-xs text-white/70">
-                {[d.apkVersion && `Version ${d.apkVersion}`, d.apkSizeMB && `${d.apkSizeMB} MB`, d.minAndroid && `Android ${d.minAndroid}+`].filter(Boolean).join(' · ')}
+                {[`Version ${d.version}`, d.apkSizeMB && `${d.apkSizeMB} MB`, d.minAndroid && `Android ${d.minAndroid}+`].filter(Boolean).join(' · ')}
               </p>
             </div>
             <div class="p-6">

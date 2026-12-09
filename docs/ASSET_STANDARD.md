@@ -4,9 +4,9 @@ Every game on the site uses the same small set of assets in fixed shapes. Each
 layout is built for exactly these shapes, so nothing is ever cropped, stretched or
 letterboxed. Make only what is listed here.
 
-The build checks shapes and counts (`src/lib/asset-standard.ts`). A published game
-whose art breaks a rule stops the build and lists every problem. Hidden (draft)
-games are not checked.
+The build checks shapes and counts (`src/lib/asset-standard.ts`). A game whose art
+breaks a rule stops the build and lists every problem. `npm run game:check` runs the
+same rules, plus the file limits, before publishing.
 
 ## The set
 
@@ -50,11 +50,12 @@ that fills any screen shape can supply both sets: capture it at 1920×1080 and a
   levels, worlds or moments, plus at most one menu or meta screen. Put the strongest
   first: the first portrait screenshot is also the play preview for portrait-only games.
 - **Hover clip:** 4–6 seconds of gameplay that loops cleanly, cropped to 2:3, H.264,
-  no audio, **1 MB or less**. It is uploaded to R2 as `media/<slug>/hover.mp4`.
+  no audio, **1 MB or less**. Publishing uploads it to R2 as `media/<slug>/hover-<version>.mp4`.
 
 ## Files
 
-Images sit next to the game's `index.md` in `src/content/games/<slug>/`:
+They are made in the game repo's `portfolio/` folder (docs/PUBLISHING.md), and publishing
+copies the images next to the game's `index.md` in `src/content/games/<slug>/`:
 
 ```
 icon.png  cover.jpg  poster.jpg  logo.png
@@ -66,9 +67,8 @@ portrait-01.jpg … portrait-04.jpg
   WebP copies at the sizes each layout needs, so larger originals don't help.
 - Each image **1.5 MB or less**, and a game's folder **8 MB or less**. Git stores every
   version forever, and each deploy copies the whole repo.
-- Builds and APKs go to R2, never to Git. The publish pipeline names and cleans them up
-  (`docs/PUBLISHING.md`). For a manual upload in `/admin/files`, use `games/<slug>/` and
-  `apks/<slug>/<slug>-v<version>.apk`, and delete the old version yourself.
+- Builds and APKs go to R2, never to Git. Publishing names and cleans them up
+  (`docs/PUBLISHING.md`).
 
 ## WebGL builds
 

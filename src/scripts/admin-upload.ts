@@ -51,11 +51,6 @@ const post = (url: string, body?: unknown) =>
     body: body ? JSON.stringify(body) : undefined,
   });
 
-/** Throws the server's message when `bytes` more would pass the storage budget. */
-export async function checkBudget(bytes: number, replacing?: string) {
-  await request(`/api/admin/budget?${new URLSearchParams({ size: String(bytes), ...(replacing ? { replacing } : {}) })}`);
-}
-
 async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   let last: unknown;
   for (let i = 0; i < RETRIES; i++) {
@@ -70,7 +65,7 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   throw last;
 }
 
-export async function mapLimit<T>(items: T[], limit: number, fn: (item: T, i: number) => Promise<void>) {
+async function mapLimit<T>(items: T[], limit: number, fn: (item: T, i: number) => Promise<void>) {
   let next = 0;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
     while (next < items.length) {

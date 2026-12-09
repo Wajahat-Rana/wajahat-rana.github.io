@@ -1,15 +1,14 @@
 /**
- * Reads a game repo's portfolio/ folder and its release builds, and checks them
- * against docs/ASSET_STANDARD.md using the same rules as the site build.
+ * Reads a game repo's portfolio/ folder and the builds its game.yml points to, and checks
+ * them against docs/ASSET_STANDARD.md using the same rules as the site build.
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readdir, readFile, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { join, relative, resolve } from 'node:path';
 import { imageSize } from 'image-size';
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
+import { validKey } from '../../src/lib/admin-keys.ts';
 import { assetProblems, contrastWithWhite, FILE_LIMITS, isPortrait, MIN_ACCENT_CONTRAST } from '../../src/lib/asset-standard.ts';
 import { ORIENTATIONS, PLATFORMS, STATUSES } from '../../src/lib/game-fields.ts';
 
@@ -19,6 +18,9 @@ const url = z.url().optional();
 const GameYml = z.strictObject({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase words joined by hyphens, e.g. my-game'),
   title: z.string().min(1),
+  version: z.string({ error: 'required: the version being published, like 1.2.0' }).regex(/^\d+\.\d+\.\d+[\w.-]*$/, 'a version like 1.2.0'),
+  webgl: z.string().min(1).optional(),
+  apk: z.string().min(1).optional(),
   tagline: z.string().min(1).max(120),
   description: z.string().min(1),
   genres: z.array(z.string().min(1)).min(1),
@@ -46,8 +48,8 @@ const GameYml = z.strictObject({
 });
 
 const IMAGE_FILE = /^(icon\.png|(cover|poster)\.(jpg|png)|logo\.png|(landscape|portrait)-\d{2}\.(jpg|png))$/;
-const IGNORED = /(^|\/)(\.DS_Store|Thumbs\.db|__MACOSX(\/.*)?)$/;
-/** Each file is uploaded from memory in one request (R2's single upload limit is 5 GB). */
+const IGNORED = /(^|\/)(\.DS_Store|Thumbs\.db)$/;
+/** Each file is read into memory once and uploaded in parts of at most 50 MB. */
 const MAX_BUILD_FILE_BYTES = 512 * 1024 ** 2;
 
 export class GameError extends Error {
@@ -56,19 +58,11 @@ export class GameError extends Error {
   }
 }
 
-/** "v1.2.0" or "1.2.0" -> "1.2.0" */
-export function versionOf(tag) {
-  const match = /^v?(\d+\.\d+\.\d+[\w.-]*)$/.exec(tag ?? '');
-  if (!match) throw new GameError([`Release tag "${tag}" must be a version like v1.2.0.`]);
-  return match[1];
-}
-
 /**
  * Loads and validates everything needed to publish. Throws GameError listing every problem.
- * @param gameDir    root of the game repo (contains portfolio/)
- * @param releaseDir folder holding the release's .zip (WebGL) and/or .apk, or undefined
+ * @param gameDir root of the game repo (contains portfolio/)
  */
-export async function loadGame(gameDir, releaseDir) {
+export async function loadGame(gameDir) {
   const problems = [];
   const dir = join(gameDir, 'portfolio');
   if (!existsSync(join(dir, 'game.yml'))) throw new GameError([`No portfolio/game.yml in ${gameDir}.`]);
@@ -115,8 +109,8 @@ export async function loadGame(gameDir, releaseDir) {
     problems.push(`hover.mp4 is ${mb(hoverClip.size)}; it must be ${mb(FILE_LIMITS.hoverClipBytes)} or less.`);
   }
 
-  const builds = releaseDir ? await loadBuilds(releaseDir, problems) : { webgl: undefined, apk: undefined };
-  if (builds.webgl && !meta.webglOrientation) problems.push('game.yml webglOrientation is required when the release has a WebGL build.');
+  const builds = await loadBuilds(gameDir, meta, problems);
+  if (builds.webgl && !meta.webglOrientation) problems.push('game.yml webglOrientation is required with a WebGL build.');
 
   if (icon && cover && poster) {
     const required = !builds.webgl ? [] : meta.webglOrientation === 'both' ? ['landscape', 'portrait'] : [meta.webglOrientation];
@@ -134,38 +128,34 @@ export async function loadGame(gameDir, releaseDir) {
   };
 }
 
-/** The release's WebGL zip (extracted) and APK. At most one of each. */
-async function loadBuilds(releaseDir, problems) {
-  const files = await readdir(releaseDir);
-  const zips = files.filter((f) => f.toLowerCase().endsWith('.zip'));
-  const apks = files.filter((f) => f.toLowerCase().endsWith('.apk'));
-  if (zips.length > 1) problems.push(`The release has ${zips.length} .zip files; attach only the WebGL build.`);
-  if (apks.length > 1) problems.push(`The release has ${apks.length} .apk files; attach only one.`);
+/** The WebGL build folder and the APK named in game.yml, relative to the game repo. */
+async function loadBuilds(gameDir, meta, problems) {
+  if (!meta.webgl && !meta.apk) problems.push('game.yml needs webgl (the build folder) and/or apk (the .apk file).');
 
   let webgl;
-  if (zips.length === 1) {
-    const out = await mkdtemp(join(tmpdir(), 'webgl-'));
-    execFileSync('unzip', ['-q', '-o', join(releaseDir, zips[0]), '-d', out]);
-    const root = await webglRoot(out);
-    if (!root) problems.push(`${zips[0]} has no index.html at its top level (or inside a single top-level folder).`);
+  if (meta.webgl) {
+    const root = resolve(gameDir, meta.webgl);
+    if (!existsSync(join(root, 'index.html'))) problems.push(`webgl: ${meta.webgl} is not a build folder with index.html at its top.`);
     else webgl = { root, files: await listFiles(root) };
   }
-  const apk = apks.length === 1 ? { path: join(releaseDir, apks[0]), size: (await stat(join(releaseDir, apks[0]))).size } : undefined;
-  if (!zips.length && !apks.length) problems.push('The release has no WebGL .zip and no .apk attached.');
-  for (const file of [...(webgl?.files ?? []), ...(apk ? [{ rel: apks[0], size: apk.size }] : [])]) {
+
+  let apk;
+  if (meta.apk) {
+    const path = resolve(gameDir, meta.apk);
+    if (!meta.apk.toLowerCase().endsWith('.apk')) problems.push(`apk: ${meta.apk} is not an .apk file (players can't install an .aab).`);
+    else if (!existsSync(path)) problems.push(`apk: ${meta.apk} does not exist.`);
+    else apk = { rel: meta.apk, path, size: (await stat(path)).size };
+  }
+
+  for (const file of [...(webgl?.files ?? []), ...(apk ? [apk] : [])]) {
     if (file.size > MAX_BUILD_FILE_BYTES) problems.push(`${file.rel} is ${mb(file.size)}; build files must be ${mb(MAX_BUILD_FILE_BYTES)} or less.`);
+    if (file.size === 0) problems.push(`${file.rel} is empty; the site can't store empty files. Remove it from the build.`);
+  }
+  // The same rules the site's admin API applies to every key it stores.
+  for (const file of webgl?.files ?? []) {
+    if (!validKey(`games/${meta.slug}/${meta.version}/${file.rel}`)) problems.push(`${file.rel}: the path is too long or contains "..", "//" or control characters.`);
   }
   return { webgl, apk };
-}
-
-/** Unity zips are either the build itself or one folder containing it. */
-async function webglRoot(dir) {
-  if (existsSync(join(dir, 'index.html'))) return dir;
-  const entries = (await readdir(dir, { withFileTypes: true })).filter((e) => !IGNORED.test(e.name));
-  if (entries.length === 1 && entries[0].isDirectory() && existsSync(join(dir, entries[0].name, 'index.html'))) {
-    return join(dir, entries[0].name);
-  }
-  return undefined;
 }
 
 async function listFiles(root) {
