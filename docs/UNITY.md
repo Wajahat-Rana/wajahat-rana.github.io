@@ -14,10 +14,16 @@ In **File → Build Profiles** (or Build Settings), switch the platform to **Web
 (Compression Format **Disabled** also works, with a bigger download.)
 
 Also check **Player Settings → Resolution and Presentation**:
-- Use the **Default** or **Minimal** WebGL template. The site's play page wraps the build in a frame
-  with its own toolbar and fullscreen button.
-- The canvas must fill the window at any size. Set `webglOrientation` in `portfolio/game.yml` to the
-  shapes the build supports: `landscape`, `portrait` or `both`.
+- Use a WebGL template whose canvas fills the window at any size (canvas width and height 100%).
+  Unity's own **Default** and **Minimal** templates draw a fixed-size canvas, so copy one into
+  `Assets/WebGLTemplates/` and make it full-window (Ludo-3D's `Playgama` template is an example).
+  Don't add a fullscreen button or footer: the site's play page wraps the build in a frame with its
+  own toolbar and fullscreen button.
+- Set `webglOrientation` in `portfolio/game.yml` to the shapes the build supports: `landscape`,
+  `portrait` or `both`.
+- A build with a web portal's SDK (Playgama, CrazyGames, …) must also run without the portal: on this
+  site the SDK isn't there, so the page must not wait for it, and the game must not show ads or ad
+  offers. Ludo-3D's `Playgama` template starts the Bridge only on a Playgama platform.
 - Don't enable multithreading (WebAssembly threads): it needs server headers GitHub Pages can't send.
 
 Keep the download small: strip unused packages, compress textures, and use
@@ -25,13 +31,15 @@ Keep the download small: strip unused packages, compress textures, and use
 
 ## Android
 
-Build a **release APK** (`.apk`, not `.aab`) signed with your keystore. Players can't install
-`.aab` files directly. The APK is attached to a GitHub release, so it may be up to 2 GB.
+Build an `.apk`, not an `.aab`: players can't install `.aab` files directly. Sign it with your
+release keystore if you have one; a debug-signed APK also installs (players allow installs from
+their browser once), but it can't later be updated by a Play Store version of the same game. The APK
+is attached to a GitHub release, so it may be up to 2 GB.
 
 ## Publish
 
-1. Build WebGL into a folder such as `Builds/WebGL/` (it contains `index.html`, `Build/` and
-   `TemplateData/`), and/or build the APK.
+1. Build WebGL into a folder such as `Builds/WebGL/` (it contains `index.html` and `Build/`), and/or
+   build the APK.
 2. Point `webgl` and `apk` in `portfolio/game.yml` at them, and raise `version`.
 3. From the site repo: `npm run game:publish -- ../My-Unity-Game` ([PUBLISHING.md](PUBLISHING.md)).
 

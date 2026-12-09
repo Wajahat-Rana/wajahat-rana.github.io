@@ -16,6 +16,9 @@ game repo                              this repo: npm run game:publish -- ../My-
 If a step fails, nothing is committed and the live site stays as it was. (An APK already attached
 to its release stays there; publishing the same version again replaces it.)
 
+This repo must stay **public**: APK downloads come from its GitHub releases, and a private repo's
+release files give visitors a 404.
+
 ## Set up a computer (once)
 
 1. Install **Node.js 24** (<https://nodejs.org>), **Git** (<https://git-scm.com>) and the
@@ -45,7 +48,10 @@ cd ~/claude-setup && ./install.sh          # Windows: .\install.ps1
   `game:check` refuses such a build.
 - **HTML5 / Three.js (Vite):** `base: './'` in `vite.config.ts`, so the build works from any folder.
   A build with `/assets/...` paths shows a blank page on the site.
-- **APK:** a signed release `.apk` (not `.aab`; players can't install those directly).
+- **APK:** an `.apk` (not `.aab`; players can't install those directly), release-signed if you have
+  a keystore, debug-signed otherwise (UNITY.md).
+- **A web portal's SDK in the build** (Playgama, CrazyGames, …): the build must also run without the
+  portal, with no ads or ad offers, because the site doesn't load it (UNITY.md).
 - The game must fill its window at any size, including a short landscape window (about 960×540) and
   a phone either way round.
 
