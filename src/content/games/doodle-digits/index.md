@@ -12,7 +12,6 @@ genres:
   - Math
 releaseDate: 2026-12-09
 engine: Three.js
-featured: false
 order: 100
 accent: "#2E6B4F"
 icon: icon.png

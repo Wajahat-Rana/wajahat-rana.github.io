@@ -93,7 +93,6 @@ description: |
 status: released              # released | early-access | in-development | prototype | game-jam
 releaseDate: 2026-12-04       # default: the first publish's date
 engine: Unity 6               # default: Unity
-featured: false               # pins it first on the home page
 order: 100                    # lower comes first
 accent: '#1f8fff'             # game page header background, under white text: mid-to-dark
 platforms: [ios]              # only platforms the builds can't show; web and android are added from them
@@ -132,7 +131,8 @@ the first publish date stays unless `releaseDate` is set.
 
 ## Removing a game
 
-In this repo, delete `src/content/games/<slug>/` and `public/builds/<slug>/`, then commit and push.
+In this repo, delete `src/content/games/<slug>/` and `public/builds/<slug>/`, take the slug out of
+`home` in `src/data/studio.json` if it is there, then commit and push.
 Its APK releases can be deleted on GitHub under **Releases**.
 
 ## Troubleshooting

@@ -177,7 +177,6 @@ async function stage(game, release, live) {
     genres: meta.genres,
     releaseDate: meta.releaseDate?.toISOString().slice(0, 10) ?? (live?.releaseDate ? String(live.releaseDate).slice(0, 10) : today),
     engine: meta.engine,
-    featured: meta.featured,
     order: meta.order,
     accent: meta.accent,
     icon: images.icon.name,

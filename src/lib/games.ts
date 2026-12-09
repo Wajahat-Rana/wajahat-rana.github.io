@@ -1,18 +1,41 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import studio from '../data/studio.json';
 
 export type Game = CollectionEntry<'games'>;
 export type Post = CollectionEntry<'devlog'>;
 
-/** Every game, featured first, then by order and newest release. */
+const HOME_PICKS = [studio.home.spotlight, ...studio.home.showcase];
+const pickRank = (g: Game) => {
+  const i = HOME_PICKS.indexOf(g.id);
+  return i < 0 ? HOME_PICKS.length : i;
+};
+
+/** Every game: the home page picks first, then by order and newest release. */
 export async function getGames(): Promise<Game[]> {
   const games = await getCollection('games');
   return games.sort((a, b) => {
-    if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+    const rank = pickRank(a) - pickRank(b);
+    if (rank !== 0) return rank;
     if (a.data.order !== b.data.order) return a.data.order - b.data.order;
     const ad = a.data.releaseDate?.getTime() ?? 0;
     const bd = b.data.releaseDate?.getTime() ?? 0;
     return bd - ad;
   });
+}
+
+/**
+ * The games picked for the home page in studio.json. A slug that matches no game fails the build,
+ * so a typo or a removed game can't silently empty a section.
+ */
+export function homePicks(games: Game[]) {
+  const find = (slug: string) => {
+    const game = games.find((g) => g.id === slug);
+    if (!game) throw new Error(`studio.json home: no game "${slug}" in src/content/games/`);
+    return game;
+  };
+  const spotlight = find(studio.home.spotlight);
+  if (!spotlight.data.webgl) throw new Error(`studio.json home.spotlight: "${spotlight.id}" has no WebGL build to embed`);
+  return { spotlight, showcase: studio.home.showcase.map(find) };
 }
 
 export async function getPosts(): Promise<Post[]> {

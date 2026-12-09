@@ -11,7 +11,6 @@ genres:
   - Casual
 releaseDate: 2026-12-09
 engine: PixiJS
-featured: false
 order: 100
 accent: "#1F6FD1"
 icon: icon.png

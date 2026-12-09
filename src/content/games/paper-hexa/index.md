@@ -11,7 +11,6 @@ genres:
   - Casual
 releaseDate: 2026-12-09
 engine: Three.js
-featured: false
 order: 100
 accent: "#5A3E1E"
 icon: icon.png

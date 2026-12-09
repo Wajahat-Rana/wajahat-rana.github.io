@@ -10,7 +10,6 @@ genres:
   - Racing
 releaseDate: 2026-12-09
 engine: Three.js
-featured: false
 order: 100
 accent: "#0e6873"
 icon: icon.png
