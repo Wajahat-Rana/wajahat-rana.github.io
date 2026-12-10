@@ -46,6 +46,9 @@ export function isNew(g: Game) {
 }
 
 export const gameUrl = (g: Game) => `/games/${g.id}/`;
+/** The game's theme colour: its details page, its card glow and the home page flood all use it. */
+export const DEFAULT_ACCENT = '#1f8fff';
+export const accentOf = (g: Game) => g.data.accent ?? DEFAULT_ACCENT;
 export const playUrl = (g: Game) => `/play/${g.id}/`;
 
 export function formatDate(d: Date | null | undefined, opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' }) {

@@ -6,9 +6,10 @@ import DevlogCard from '../components/DevlogCard.astro';
 import MissionBand from '../components/MissionBand.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Mascot from '../components/Mascot.astro';
+import Floaties from '../components/Floaties.astro';
 import Icon from '../components/Icon.astro';
 import studio from '../data/studio.json';
-import { getGames, getPosts, studioStats } from '../lib/games';
+import { getGames, getPosts, studioStats, accentOf, DEFAULT_ACCENT } from '../lib/games';
 import Wave from '../components/Wave.astro';
 
 const games = await getGames();
@@ -16,64 +17,72 @@ const posts = (await getPosts()).slice(0, 3);
 
 const stats = studioStats(games, studio.founded);
 
-// The mission band's top wave blends into whichever section sits above it.
-const beforeMission = posts.length ? 'var(--color-cloud)' : 'var(--color-mist)';
+// The games section floods with a game's colour (--flood on the wrapper), so the hero's bottom
+// wave and the next section's top wave take the same colour and the edges stay seamless.
+const FLOOD = 'var(--flood)';
+const beforeMission = posts.length ? 'var(--color-cloud)' : FLOOD;
 ---
 
 <BaseLayout>
-  <Hero games={games} />
+  <div class="games-flood" style={`--flood:${games[0] ? accentOf(games[0]) : DEFAULT_ACCENT}`}>
+    <Hero games={games} next={FLOOD} />
 
-  <!-- ============ GAMES ============ -->
-  <section id="games" class="relative scroll-mt-24 py-16 sm:py-20">
-    <div class="container-x">
-      <div class="mb-10 max-w-2xl" data-reveal>
-        <span class="tag-sticker !bg-candy !text-white">Pick a game</span>
-        <h2 class="section-title mt-5">Our Games</h2>
-        <p class="mt-4 text-lg font-semibold text-body">
-          Every game here was dreamed up and built by us. Most of them run right in your browser, and the rest are one tap away on Android.
-        </p>
+    <!-- ============ GAMES ============ -->
+    <section id="games" class="games-flood-bg relative isolate scroll-mt-24 pt-12 pb-28 sm:pt-16 sm:pb-32">
+      <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div class="sunburst absolute top-[30%] left-[70%] size-[1000px] -translate-x-1/2 -translate-y-1/2"></div>
+        <Floaties layout="band" />
       </div>
-      <GameGrid games={games.slice(0, 6)} filters surprise />
-      {
-        games.length > 6 && (
-          <div class="mt-12 text-center" data-reveal>
-            <a href="/games/" class="btn btn-blue btn-lg">
-              See all {games.length} games <Icon name="arrow-right" size={18} />
-            </a>
-          </div>
-        )
-      }
-    </div>
-  </section>
-
-  <!-- ============ NEWS ============ -->
-  {
-    posts.length > 0 && (
-      <section class="relative bg-cloud pt-32 pb-8">
-        <Wave fill="var(--color-mist)" position="top" />
-        <div class="container-x">
-          <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div class="max-w-xl" data-reveal>
-              <span class="tag-sticker !bg-grass !text-white">Fresh from the studio</span>
-              <h2 class="section-title mt-5">Latest News</h2>
-            </div>
-            <a href="/devlog/" class="btn btn-outline self-start md:self-auto" data-reveal>
-              All news <Icon name="arrow-right" size={16} />
-            </a>
-          </div>
-          <ul class="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3" data-stagger>
-            {posts.map((p) => (
-              <li data-reveal>
-                <DevlogCard post={p} />
-              </li>
-            ))}
-          </ul>
+      <div class="container-x">
+        <div class="mb-10 max-w-2xl" data-reveal>
+          <span class="tag-sticker !bg-candy !text-white">Pick a game</span>
+          <h2 class="title-pop section-title mt-5">Our Games</h2>
+          <p class="mt-4 text-lg font-semibold text-white/95">
+            Every game here was dreamed up and built by us. Most of them run right in your browser, and the rest are one tap away on Android.
+          </p>
         </div>
-      </section>
-    )
-  }
+        <GameGrid games={games.slice(0, 6)} filters surprise />
+        {
+          games.length > 6 && (
+            <div class="mt-12 text-center" data-reveal>
+              <a href="/games/" class="btn btn-blue btn-lg">
+                See all {games.length} games <Icon name="arrow-right" size={18} />
+              </a>
+            </div>
+          )
+        }
+      </div>
+    </section>
 
-  <MissionBand stats={stats} prev={beforeMission} next="var(--color-mist)" />
+    <!-- ============ NEWS ============ -->
+    {
+      posts.length > 0 && (
+        <section class="relative bg-cloud pt-32 pb-8">
+          <Wave fill={FLOOD} position="top" />
+          <div class="container-x">
+            <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div class="max-w-xl" data-reveal>
+                <span class="tag-sticker !bg-grass !text-white">Fresh from the studio</span>
+                <h2 class="section-title mt-5">Latest News</h2>
+              </div>
+              <a href="/devlog/" class="btn btn-outline self-start md:self-auto" data-reveal>
+                All news <Icon name="arrow-right" size={16} />
+              </a>
+            </div>
+            <ul class="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3" data-stagger>
+              {posts.map((p) => (
+                <li data-reveal>
+                  <DevlogCard post={p} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <MissionBand stats={stats} prev={beforeMission} next="var(--color-mist)" />
+  </div>
 
   <!-- ============ CONTACT ============ -->
   <section class="container-x grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[0.8fr_1.2fr]">
@@ -91,3 +100,38 @@ const beforeMission = posts.length ? 'var(--color-cloud)' : 'var(--color-mist)';
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .games-flood-bg {
+    background-color: var(--flood);
+    transition: background-color 0.8s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .games-flood-bg {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // The games section takes the colour of the game in focus, like each game's details page:
+  // the hovered card with a mouse, otherwise the card crossing the middle of the screen.
+  const root = document.querySelector<HTMLElement>('.games-flood');
+  const section = document.getElementById('games');
+  if (root && section) {
+    let current = '';
+    const flood = (card: Element | null) => {
+      const color = card instanceof HTMLElement ? card.style.getPropertyValue('--accent') : '';
+      if (!color || color === current) return;
+      current = color;
+      root.style.setProperty('--flood', color);
+    };
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      section.addEventListener('pointerover', (e) => flood((e.target as Element).closest('.game-card')));
+    } else {
+      const middle = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && flood(e.target)), { rootMargin: '-50% 0px -50% 0px' });
+      section.querySelectorAll('.game-card').forEach((card) => middle.observe(card));
+    }
+    section.addEventListener('focusin', (e) => flood((e.target as Element).closest('.game-card')));
+  }
+</script>

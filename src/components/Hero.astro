@@ -15,8 +15,10 @@ import { gameUrl, type Game } from '../lib/games';
 
 interface Props {
   games: Game[];
+  /** Colour of the section below, for the wavy bottom edge. */
+  next?: string;
 }
-const { games } = Astro.props;
+const { games, next = 'var(--color-mist)' } = Astro.props;
 const fan = games.slice(0, 3);
 const words = studio.heroTitle.split(' ');
 const lead = words.slice(0, -2).join(' ');
@@ -74,7 +76,7 @@ const fanStyle = [
     </div>
   </div>
 
-  <Wave fill="var(--color-mist)" />
+  <Wave fill={next} />
 </section>
 
 <style>
