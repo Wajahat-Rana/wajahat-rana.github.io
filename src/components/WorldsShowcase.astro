@@ -2,8 +2,7 @@
 /**
  * "Explore our worlds": as you scroll, the section stays in place and the whole
  * background floods with each game's colour while its art swings in.
- * Phones: a swipe strip of colourful cards, the background following the card in view.
- * Desktop without JS: a stack of colourful panels.
+ * Mobile / no JS: a stack of colourful panels.
  */
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
@@ -13,84 +12,86 @@ import { requireImage, iconOf } from '../lib/images';
 import { gameUrl, playUrl, PLATFORM_LABELS, type Game } from '../lib/games';
 
 interface Props {
-  /** The showcase picks, in order; at least two. */
   games: Game[];
   /** Colour of the section below, for the wavy bottom edge. */
   next?: string;
 }
 const { games, next = 'var(--color-sun)' } = Astro.props;
+const list = games.slice(0, 6);
 const palette = ['#7b5cff', '#1f8fff', '#ff7a2f', '#3fcf6f', '#ff5d8f', '#00b8d9'];
 const colorOf = (g: Game, i: number) => g.data.accent ?? palette[i % palette.length];
 ---
 
-<section
-  class="worlds relative isolate"
-  style={`--count:${games.length};--flood:${colorOf(games[0], 0)}`}
-  data-colors={JSON.stringify(games.map(colorOf))}
-  aria-label="Explore our worlds"
->
-  <Wave fill="var(--color-mist)" position="top" class="z-20" />
-  <div class="worlds-sticky">
-    <div class="sunburst pointer-events-none absolute top-1/2 left-[68%] size-[1000px] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" />
-    <Floaties layout="band" />
+{
+  list.length > 1 && (
+    <section
+      class="worlds relative isolate"
+      style={`--count:${list.length};--flood:${colorOf(list[0], 0)}`}
+      data-colors={JSON.stringify(list.map(colorOf))}
+      aria-label="Explore our worlds"
+    >
+      <Wave fill="var(--color-mist)" position="top" class="z-20" />
+      <div class="worlds-sticky">
+        <div class="sunburst pointer-events-none absolute top-1/2 left-[68%] size-[1000px] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" />
+        <Floaties layout="band" />
 
-    <div class="worlds-track">
-      {games.map((g, i) => {
-        const cover = requireImage(g.filePath, g.data.cover);
-        return (
-          <article class="world-panel" data-index={i} data-active={i === 0 ? 'true' : 'false'} style={`--panel:${colorOf(g, i)}`}>
-            <div class="world-inner container-x relative grid h-full items-center gap-10 py-24 lg:grid-cols-[1fr_1.15fr]">
-              <div class="world-copy text-white">
-                <span class="tag-sticker">
-                  World {i + 1} of {games.length}
-                </span>
-                <div class="mt-6 flex items-center gap-4">
-                  <Image src={iconOf(g)} alt="" width={128} height={128} fit="cover" class="size-16 rounded-2xl border-4 border-white object-cover shadow-[0_5px_0_rgb(27_42_78/0.35)] sm:size-20" />
-                  <h2 class="title-pop text-4xl sm:text-6xl lg:text-7xl">{g.data.title}</h2>
-                </div>
-                <p class="mt-5 max-w-lg text-lg font-bold text-white/95 sm:text-xl">{g.data.tagline}</p>
-                <ul class="mt-5 flex flex-wrap gap-2">
-                  {[...g.data.genres, ...g.data.platforms.map((p) => PLATFORM_LABELS[p] ?? p)].map((x) => (
-                    <li class="font-display rounded-full bg-white/20 px-3.5 py-1.5 text-base tracking-wide text-white">{x}</li>
-                  ))}
-                </ul>
-                <div class="mt-8 flex flex-wrap gap-3">
-                  {g.data.webgl && (
-                    <a href={playUrl(g)} class="btn btn-primary btn-lg">
-                      <Icon name="play" size={16} /> Play now
+        {list.map((g, i) => {
+          const cover = requireImage(g.filePath, g.data.cover);
+          return (
+            <article class="world-panel" data-index={i} data-active={i === 0 ? 'true' : 'false'} style={`--panel:${colorOf(g, i)}`}>
+              <div class="container-x relative grid h-full items-center gap-10 py-24 lg:grid-cols-[1fr_1.15fr]">
+                <div class="world-copy text-white">
+                  <span class="tag-sticker">
+                    World {i + 1} of {list.length}
+                  </span>
+                  <div class="mt-6 flex items-center gap-4">
+                    <Image src={iconOf(g)} alt="" width={128} height={128} fit="cover" class="size-16 rounded-2xl border-4 border-white object-cover shadow-[0_5px_0_rgb(27_42_78/0.35)] sm:size-20" />
+                    <h2 class="title-pop text-5xl sm:text-6xl lg:text-7xl">{g.data.title}</h2>
+                  </div>
+                  <p class="mt-5 max-w-lg text-lg font-bold text-white/95 sm:text-xl">{g.data.tagline}</p>
+                  <ul class="mt-5 flex flex-wrap gap-2">
+                    {[...g.data.genres, ...g.data.platforms.map((p) => PLATFORM_LABELS[p] ?? p)].map((x) => (
+                      <li class="font-display rounded-full bg-white/20 px-3.5 py-1.5 text-base tracking-wide text-white">{x}</li>
+                    ))}
+                  </ul>
+                  <div class="mt-8 flex flex-wrap gap-3">
+                    {g.data.webgl && (
+                      <a href={playUrl(g)} class="btn btn-primary btn-lg">
+                        <Icon name="play" size={16} /> Play now
+                      </a>
+                    )}
+                    {g.data.apkUrl && (
+                      <a href={g.data.apkUrl} class="btn btn-outline btn-lg" download>
+                        <Icon name="download" size={18} /> APK
+                      </a>
+                    )}
+                    <a href={gameUrl(g)} class="btn btn-ghost-light btn-lg">
+                      Discover <Icon name="arrow-right" size={18} />
                     </a>
-                  )}
-                  {g.data.apkUrl && (
-                    <a href={g.data.apkUrl} class="btn btn-outline btn-lg" download>
-                      <Icon name="download" size={18} /> APK
-                    </a>
-                  )}
-                  <a href={gameUrl(g)} class="btn btn-ghost-light btn-lg">
-                    Discover <Icon name="arrow-right" size={18} />
-                  </a>
+                  </div>
                 </div>
+                <a href={gameUrl(g)} class="world-art relative block" aria-label={`${g.data.title} details`} tabindex="-1">
+                  <div class="overflow-hidden rounded-[30px] border-[6px] border-white shadow-[0_14px_0_-2px_rgb(27_42_78/0.25),0_40px_70px_-25px_rgb(27_42_78/0.6)]">
+                    <Image src={cover} alt={`${g.data.title} artwork`} widths={[640, 960, 1400]} sizes="(min-width: 1024px) 640px, 100vw" class="aspect-video w-full object-cover" />
+                  </div>
+                </a>
               </div>
-              <a href={gameUrl(g)} class="world-art relative block" aria-label={`${g.data.title} details`} tabindex="-1">
-                <div class="overflow-hidden rounded-[30px] border-[6px] border-white shadow-[0_14px_0_-2px_rgb(27_42_78/0.25),0_40px_70px_-25px_rgb(27_42_78/0.6)]">
-                  <Image src={cover} alt={`${g.data.title} artwork`} widths={[640, 960, 1400]} sizes="(min-width: 1024px) 640px, (min-width: 768px) 100vw, 84vw" class="aspect-video w-full object-cover" />
-                </div>
-              </a>
-            </div>
-          </article>
-        );
-      })}
-    </div>
+            </article>
+          );
+        })}
 
-    <ol class="worlds-dots absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 gap-3 md:flex">
-      {games.map((g, i) => (
-        <li>
-          <button type="button" class="world-jump size-4 rounded-full border-[3px] border-white bg-white/30 transition-all" data-index={i} aria-label={`Show ${g.data.title}`} />
-        </li>
-      ))}
-    </ol>
-  </div>
-  <Wave fill={next} variant={2} class="z-20" />
-</section>
+        <ol class="worlds-dots absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 gap-3 md:flex">
+          {list.map((g, i) => (
+            <li>
+              <button type="button" class="world-jump size-4 rounded-full border-[3px] border-white bg-white/30 transition-all" data-index={i} aria-label={`Show ${g.data.title}`} />
+            </li>
+          ))}
+        </ol>
+      </div>
+      <Wave fill={next} variant={2} class="z-20" />
+    </section>
+  )
+}
 
 <style>
   .worlds {
@@ -105,47 +106,6 @@ const colorOf = (g: Game, i: number) => g.data.accent ?? palette[i % palette.len
   .world-panel {
     position: relative;
     background: var(--panel);
-  }
-
-  /* Phones: a swipe strip of cards, the next one peeking in at the edge */
-  @media (max-width: 767.98px) {
-    .worlds-track {
-      display: flex;
-      gap: 0.75rem;
-      padding: 6rem 8vw 7rem;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-    }
-    .worlds-track::-webkit-scrollbar {
-      display: none;
-    }
-    .world-panel {
-      flex: 0 0 84vw;
-      scroll-snap-align: center;
-      overflow: hidden;
-      border: 5px solid #fff;
-      border-radius: 28px;
-      box-shadow: 0 10px 0 -2px rgb(27 42 78 / 0.25);
-    }
-    .world-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      padding: 0;
-    }
-    .world-art {
-      order: -1;
-    }
-    .world-art > div {
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-    .world-copy {
-      padding: 1.25rem 1.25rem 1.5rem;
-    }
   }
 
   @media (min-width: 768px) {
@@ -215,7 +175,6 @@ const colorOf = (g: Game, i: number) => g.data.accent ?? palette[i % palette.len
 
 <script>
   document.querySelectorAll<HTMLElement>('.worlds').forEach((section) => {
-    const track = section.querySelector<HTMLElement>('.worlds-track');
     const panels = [...section.querySelectorAll<HTMLElement>('.world-panel')];
     const jumps = [...section.querySelectorAll<HTMLButtonElement>('.world-jump')];
     const colors: string[] = JSON.parse(section.dataset.colors ?? '[]');
@@ -241,24 +200,9 @@ const colorOf = (g: Game, i: number) => g.data.accent ?? palette[i % palette.len
 
     function enhance() {
       section.classList.toggle('is-enhanced', desktop.matches);
-      if (desktop.matches) {
-        active = -1; // the swipe strip may have changed the colour
-        update();
-      } else panels.forEach((p) => p.setAttribute('data-active', 'true'));
+      if (desktop.matches) update();
+      else panels.forEach((p) => p.setAttribute('data-active', 'true'));
     }
-
-    // Phones: the background takes the colour of the card swiped into view.
-    const swipe = new IntersectionObserver(
-      (entries) => {
-        if (desktop.matches) return;
-        for (const e of entries) {
-          const color = colors[panels.indexOf(e.target as HTMLElement)];
-          if (e.isIntersecting && color) section.style.setProperty('--flood', color);
-        }
-      },
-      { root: track, threshold: 0.6 },
-    );
-    panels.forEach((p) => swipe.observe(p));
 
     jumps.forEach((b) =>
       b.addEventListener('click', () => {

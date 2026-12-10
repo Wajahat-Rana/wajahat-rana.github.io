@@ -52,9 +52,6 @@ less than 5 GB: around 1 GB, publish fewer interim builds of the same game.
 - **Devlog posts:** add `src/content/devlog/<post>.md` (frontmatter: `title`, `date`, `excerpt`,
   optional `cover` image next to it, `tags`, `game` slug, `draft`). Commit and push.
 - **Studio name, texts, email and socials:** `src/data/studio.json`. Commit and push.
-- **Home page picks:** `home` in `studio.json`. `spotlight` is the game embedded to play on the
-  home page; `showcase` lists the games, in order, for the "worlds" section above it. Both use
-  game slugs, and they come first in every game list.
 - **Contact form:** set `web3formsKey` in `studio.json` to a free key from
   [web3forms.com](https://web3forms.com); without it the contact page shows the email address.
 
@@ -78,7 +75,7 @@ Change, check, build, then commit and push to `main`. Progress of each deploy:
 ```
 src/content/games/<slug>/   one folder per game: index.md + its art (written by game:publish)
 src/content/devlog/         devlog posts
-src/data/studio.json        studio name, texts, email, socials, home page picks
+src/data/studio.json        studio name, texts, email, socials
 public/builds/<slug>/       each game's current WebGL build and hover clip (written by game:publish)
 src/pages/                  site pages
 src/components/             UI components

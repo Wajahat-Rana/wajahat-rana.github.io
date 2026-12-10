@@ -34,6 +34,7 @@ const games = defineCollection({
     status: z.enum(STATUSES).default('released'),
     releaseDate: z.coerce.date().optional().nullable(),
     engine: z.string().default('Unity'),
+    featured: z.boolean().default(false),
     order: z.number().default(100),
     accent: optionalString, // hex colour used for glows on the game page
 

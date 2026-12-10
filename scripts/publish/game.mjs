@@ -27,6 +27,7 @@ const GameYml = z.strictObject({
   status: z.enum(STATUSES).default('released'),
   releaseDate: z.coerce.date().optional(),
   engine: z.string().default('Unity'),
+  featured: z.boolean().default(false),
   order: z.number().int().default(100),
   accent: z
     .string()

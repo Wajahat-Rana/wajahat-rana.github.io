@@ -7,10 +7,6 @@
   "description": "This is an independent game studio building WebGL and mobile games with Unity. Play our games in your browser or download them for Android.",
   "about": "I started as one developer, a laptop, and far too many prototypes. Today I design, code, and ship games end-to-end — from the first greybox to the final polish — for web browsers and Android devices.\n\nI care about tight game feel, readable visuals and respecting players' time. Every game on this site is something I built from scratch, and most of them you can play right now without installing anything.",
   "founded": "2026",
-  "home": {
-    "spotlight": "paper-hexa",
-    "showcase": ["ludo", "chalk-out"]
-  },
   "location": "Remote",
   "email": "wajahatsaleem59@gmail.com",
   "web3formsKey": "",

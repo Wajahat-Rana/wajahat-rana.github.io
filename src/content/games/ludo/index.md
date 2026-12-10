@@ -12,6 +12,7 @@ genres:
   - Casual
 releaseDate: 2026-12-09
 engine: Unity 6
+featured: false
 order: 100
 accent: "#1F4FD6"
 icon: icon.png
