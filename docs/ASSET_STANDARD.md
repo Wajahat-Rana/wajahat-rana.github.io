@@ -12,8 +12,8 @@ same rules, plus the file limits, before publishing.
 
 | Asset | Size | Format | Required | Where it shows |
 |---|---|---|---|---|
-| Icon | 1024×1024 (square, min 512) | PNG | Yes | Game page header, play page, home page rows |
-| Cover | 1920×1080 (16:9, min 1280 wide) | JPG | Yes | Game page hero, home showcase, landscape play preview, link previews |
+| Icon | 1024×1024 (square, min 512) | PNG | Yes | Game page header, play page, press kit |
+| Cover | 1920×1080 (16:9, min 1280 wide) | JPG | Yes | Game page hero, landscape play preview, link previews |
 | Poster | 800×1200 (2:3) | JPG | Yes | Game cards, home page hero |
 | Landscape screenshots | 1920×1080 (16:9), **4 or 6** | JPG | When the game runs landscape | Two-column gallery |
 | Portrait screenshots | 1080×1920 (9:16), **4** | JPG | When the game runs portrait | Four-across row (2×2 on phones) |

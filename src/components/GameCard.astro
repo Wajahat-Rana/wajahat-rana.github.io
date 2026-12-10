@@ -1,7 +1,8 @@
 ---
 /**
- * Sticker-style game card: poster art in a coloured frame, chunky title,
- * bouncy hover (straightens, lifts, art zooms, Play button pops).
+ * Sticker-style game card themed in the game's own colour: the card floods with its accent
+ * behind light rays, with white text and a chunky title.
+ * Bouncy hover (straightens, lifts, art zooms, Play button pops).
  * The art morphs into the game page banner via View Transitions.
  */
 import { Image } from 'astro:assets';
@@ -24,8 +25,8 @@ const iconFor = (p: string) => (p === 'web' ? 'globe' : p === 'android' || p ===
 const accent = d.accent ?? '#1f8fff';
 ---
 
-<article class="game-card group relative flex h-full flex-col rounded-[28px] border-4 border-white bg-white p-2.5" style={`--accent:${accent}`}>
-  <div class="relative aspect-[2/3] overflow-hidden rounded-[20px]" style={`background:${accent}`}>
+<article class="game-card group relative isolate flex h-full flex-col overflow-hidden rounded-[28px] border-4 border-white p-2.5 text-white" style={`--accent:${accent}`}>
+  <div class="poster relative aspect-[2/3] overflow-hidden rounded-[20px]">
     <div class="absolute inset-0" style={morph ? `view-transition-name: game-art-${game.id}` : undefined}>
       <Image
         src={poster}
@@ -62,25 +63,26 @@ const accent = d.accent ?? '#1f8fff';
   </div>
 
   <div class="flex flex-1 flex-col px-2 pt-4 pb-2">
-    <h3 class="text-[1.65rem] leading-tight">
+    <h3 class="title-pop text-[1.65rem] leading-tight">
       <a href={gameUrl(game)} class="after:absolute after:inset-0 after:z-10 after:rounded-[28px] after:content-['']">{d.title}</a>
     </h3>
-    <p class="mt-1.5 line-clamp-2 text-[0.95rem] leading-snug text-body">{d.tagline}</p>
+    <p class="mt-1.5 line-clamp-2 text-[0.95rem] leading-snug font-semibold text-white/90">{d.tagline}</p>
     <div class="mt-auto flex items-center gap-1.5 pt-4">
       {
         d.platforms.map((p) => (
-          <span class="grid size-8 place-items-center rounded-full bg-cloud text-ink" title={PLATFORM_LABELS[p]}>
+          <span class="grid size-8 place-items-center rounded-full bg-white/20 text-white" title={PLATFORM_LABELS[p]}>
             <Icon name={iconFor(p)} size={15} label={PLATFORM_LABELS[p]} />
           </span>
         ))
       }
-      <span class="ml-auto text-xs font-extrabold tracking-wide text-muted uppercase">{d.genres[0]}</span>
+      <span class="ml-auto text-xs font-extrabold tracking-wide text-white/85 uppercase">{d.genres[0]}</span>
     </div>
   </div>
 </article>
 
 <style>
   .game-card {
+    background-color: var(--accent);
     box-shadow: var(--shadow-card);
     transition:
       rotate 0.5s var(--ease-spring),
@@ -105,6 +107,19 @@ const accent = d.accent ?? '#1f8fff';
     box-shadow:
       0 14px 0 -4px color-mix(in srgb, var(--accent) 45%, transparent),
       0 34px 50px -18px color-mix(in srgb, var(--accent) 80%, #1b2a4e);
+  }
+  /* Static light rays from behind the poster; unlike the section sunbursts they don't spin, so a grid of cards stays cheap. */
+  .game-card::before {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    z-index: -1;
+    background: repeating-conic-gradient(from 0deg at 50% 38%, rgb(255 255 255 / 0.13) 0deg 10deg, transparent 10deg 20deg);
+    mask-image: radial-gradient(circle at 50% 38%, #000 15%, transparent 60%);
+    pointer-events: none;
+  }
+  .poster {
+    box-shadow: 0 6px 0 rgb(27 42 78 / 0.25);
   }
   .play-pop {
     transition: scale 0.4s var(--ease-spring), rotate 0.4s var(--ease-spring);

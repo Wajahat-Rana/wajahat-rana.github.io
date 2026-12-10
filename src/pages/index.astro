@@ -5,8 +5,6 @@ import GameGrid from '../components/GameGrid.astro';
 import DevlogCard from '../components/DevlogCard.astro';
 import MissionBand from '../components/MissionBand.astro';
 import ContactForm from '../components/ContactForm.astro';
-import WorldsShowcase from '../components/WorldsShowcase.astro';
-import PlaySpotlight from '../components/PlaySpotlight.astro';
 import Mascot from '../components/Mascot.astro';
 import Icon from '../components/Icon.astro';
 import studio from '../data/studio.json';
@@ -15,20 +13,11 @@ import Wave from '../components/Wave.astro';
 
 const games = await getGames();
 const posts = (await getPosts()).slice(0, 3);
-const playable = games.find((g) => g.data.webgl && g.data.featured) ?? games.find((g) => g.data.webgl);
 
 const stats = studioStats(games, studio.founded);
 
-// Section colours, so each wavy edge blends into the next section.
-const SUN = 'var(--color-sun)';
-const CLOUD = 'var(--color-cloud)';
-const showWorlds = games.length > 1;
-const afterWorlds = playable ? SUN : posts.length ? CLOUD : 'var(--color-grape)';
-const afterSpot = posts.length ? CLOUD : 'var(--color-grape)';
-const beforeMission = posts.length ? CLOUD : playable ? SUN : 'var(--color-mist)';
-// Without the showcase, the next coloured section needs its own top wave.
-const spotPrev = showWorlds ? undefined : 'var(--color-mist)';
-const newsTopWave = !showWorlds && !playable;
+// The mission band's top wave blends into whichever section sits above it.
+const beforeMission = posts.length ? 'var(--color-cloud)' : 'var(--color-mist)';
 ---
 
 <BaseLayout>
@@ -57,15 +46,11 @@ const newsTopWave = !showWorlds && !playable;
     </div>
   </section>
 
-  <WorldsShowcase games={games} next={afterWorlds} />
-
-  {playable && <PlaySpotlight game={playable} next={afterSpot} prev={spotPrev} />}
-
   <!-- ============ NEWS ============ -->
   {
     posts.length > 0 && (
-      <section class:list={['relative bg-cloud pb-8', newsTopWave ? 'pt-32' : 'pt-8']}>
-        {newsTopWave && <Wave fill="var(--color-mist)" position="top" />}
+      <section class="relative bg-cloud pt-32 pb-8">
+        <Wave fill="var(--color-mist)" position="top" />
         <div class="container-x">
           <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div class="max-w-xl" data-reveal>
