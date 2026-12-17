@@ -43,15 +43,15 @@ if (typeof image === 'string') {
   ogImage = new URL(img.src, Astro.site).href;
 }
 
-const orgLd = {
+const personLd = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
+  '@type': 'Person',
   name: brand,
   url: Astro.site?.href,
-  logo: new URL('/favicon.svg', Astro.site).href,
+  jobTitle: studio.tagline,
   sameAs: Object.values(studio.socials).filter(Boolean),
 };
-const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+const ld = [personLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 ---
 
 <!doctype html>

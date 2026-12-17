@@ -16,7 +16,7 @@ const hasForm = Boolean(studio.web3formsKey);
   hasForm ? (
     <form class="contact-form space-y-4" novalidate>
       <input type="hidden" name="access_key" value={studio.web3formsKey} />
-      <input type="hidden" name="subject" value={`New message from the ${studio.name} website`} />
+      <input type="hidden" name="subject" value={`New message from the ${studio.name} ${studio.suffix} portfolio`} />
       <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block">
@@ -35,7 +35,7 @@ const hasForm = Boolean(studio.web3formsKey);
             <option>General</option>
             <option>Bug report</option>
             <option>Press / media</option>
-            <option>Business / collaboration</option>
+            <option>Work / collaboration</option>
             {games.map((g) => (
               <option>Feedback: {g.data.title}</option>
             ))}
@@ -52,7 +52,7 @@ const hasForm = Boolean(studio.web3formsKey);
   ) : (
     <div class="flex flex-col items-start gap-4">
       <a href={`mailto:${studio.email}`} class="btn btn-primary btn-lg">
-        <Icon name="mail" size={18} /> Email us
+        <Icon name="mail" size={18} /> Email me
       </a>
       <p class="text-sm text-muted">{studio.email}</p>
     </div>
@@ -81,7 +81,7 @@ const hasForm = Boolean(studio.web3formsKey);
         status.textContent = 'Thanks! Your message is on its way.';
         status.className = 'form-status text-sm font-semibold text-ok';
       } catch {
-        status.textContent = 'Something went wrong. Please email us directly instead.';
+        status.textContent = 'Something went wrong. Please email me directly instead.';
         status.className = 'form-status text-sm font-semibold text-hot';
       } finally {
         btn.disabled = false;

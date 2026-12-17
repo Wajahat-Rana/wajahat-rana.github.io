@@ -1,6 +1,6 @@
 ## Project
 
-Indie game studio website: a fully static Astro 7 site on GitHub Pages (https://wajahat-rana.github.io), built and deployed by `.github/workflows/deploy.yml` on every push to `main`. Games are published from their own repos by `npm run game:publish` (docs/PUBLISHING.md): art goes to `src/content/games/<slug>/`, WebGL builds and hover clips to `public/builds/<slug>/`, and APKs to a GitHub release of this repo. Devlog posts are Markdown files in `src/content/devlog/`. See README.md for the full picture.
+Personal game portfolio of Wajahat Rana, written in the first person ("I", never "we"): a fully static Astro 7 site on GitHub Pages (https://wajahat-rana.github.io), built and deployed by `.github/workflows/deploy.yml` on every push to `main`. Games are published from their own repos by `npm run game:publish` (docs/PUBLISHING.md): art goes to `src/content/games/<slug>/`, WebGL builds and hover clips to `public/builds/<slug>/`, and APKs to a GitHub release of this repo. Devlog posts are Markdown files in `src/content/devlog/`. See README.md for the full picture.
 
 ## Development
 

@@ -63,7 +63,7 @@ const jsonLd = {
   applicationCategory: 'Game',
   operatingSystem: d.platforms.map((p) => PLATFORM_LABELS[p] ?? p).join(', '),
   datePublished: d.releaseDate?.toISOString().slice(0, 10),
-  author: { '@type': 'Organization', name: `${studio.name} ${studio.suffix}` },
+  author: { '@type': 'Person', name: `${studio.name} ${studio.suffix}` },
   ...(d.trailerYouTubeId
     ? {
         trailer: {

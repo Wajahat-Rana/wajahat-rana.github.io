@@ -1,5 +1,5 @@
 ---
-/** Colourful band with the studio mission and bubbly count-up stats. */
+/** Colourful band with my mission and bubbly count-up stats. */
 import studio from '../data/studio.json';
 import Wave from './Wave.astro';
 import Floaties from './Floaties.astro';
@@ -19,14 +19,14 @@ const bubble = ['bg-sun text-ink', 'bg-white text-grape', 'bg-grass text-white',
   <Floaties layout="band" class="-z-10" />
   <div class="container-x grid items-center gap-14 lg:grid-cols-[1.2fr_1fr]">
     <div data-reveal>
-      <span class="tag-sticker">Our mission</span>
-      <h2 class="title-pop section-title mt-5">We make games that make people smile.</h2>
+      <span class="tag-sticker">My mission</span>
+      <h2 class="title-pop section-title mt-5">I make games that make people smile.</h2>
       <div class="mt-6 space-y-4 text-lg font-semibold text-white/95">
         {paragraphs.map((p) => <p>{p}</p>)}
       </div>
       <div class="mt-9 flex flex-wrap gap-3">
         <a href="/games/" class="btn btn-primary btn-lg">Join the fun</a>
-        <a href="/about/" class="btn btn-ghost-light btn-lg">More about us →</a>
+        <a href="/about/" class="btn btn-ghost-light btn-lg">More about me →</a>
       </div>
     </div>
     <dl class="grid grid-cols-2 gap-5" data-stagger>

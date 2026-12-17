@@ -8,8 +8,8 @@ import studio from '../../data/studio.json';
 const posts = await getPosts();
 ---
 
-<BaseLayout title="News" description="News, devlogs, behind-the-scenes notes and release announcements from the studio.">
-  <PageHeader tone="candy" kicker="News & devlog" title="Our Latest News" lead={`Updates on our games, behind-the-scenes devlogs and release announcements from ${studio.name}.`}>
+<BaseLayout title="News" description={`News, devlogs, behind-the-scenes notes and release announcements from ${studio.name} ${studio.suffix}.`}>
+  <PageHeader tone="candy" kicker="News & devlog" title="My Latest News" lead="Updates on my games, behind-the-scenes devlogs and release announcements.">
     <a href="/rss.xml" class="btn btn-outline mt-7">Subscribe via RSS</a>
   </PageHeader>
 

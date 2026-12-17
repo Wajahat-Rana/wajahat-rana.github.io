@@ -60,7 +60,7 @@ export function studioStats(games: Game[], founded: string) {
       { label: 'Years making games', value: `${years}+` },
       { label: 'Indie', value: '100%' },
       { label: 'Ideas in the oven', value: '∞' },
-      { label: 'Studio mascot', value: 1 },
+      { label: 'Friendly mascot', value: 1 },
     ];
   }
   return [

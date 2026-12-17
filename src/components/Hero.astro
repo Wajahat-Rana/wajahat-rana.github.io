@@ -1,7 +1,7 @@
 ---
 /**
  * Playful home hero: sky gradient, rotating sunburst, drifting clouds,
- * floating shapes, the studio mascot and a fan of game posters.
+ * floating shapes, the mascot and a fan of game posters.
  */
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
@@ -38,7 +38,7 @@ const fanStyle = [
 
   <div class="container-x grid min-h-[min(88svh,820px)] items-center gap-10 pt-10 pb-36 lg:grid-cols-[1.05fr_1fr] lg:pt-0">
     <div class="relative z-10 text-center lg:text-left">
-      <span class="tag-sticker" data-reveal>🎮 Indie game studio</span>
+      <span class="tag-sticker" data-reveal>🎮 Indie game developer</span>
       <h1 class="title-pop mt-6 text-[3.2rem] leading-[0.95] sm:text-7xl lg:text-[5.4rem]" data-reveal data-reveal-delay="0.1">
         {lead} <span class="text-sun">{pop}</span>
       </h1>
@@ -46,7 +46,7 @@ const fanStyle = [
         {studio.heroSubtitle}
       </p>
       <div class="mt-9 flex flex-wrap justify-center gap-4 lg:justify-start" data-reveal data-reveal-delay="0.3">
-        <a href="#games" class="btn btn-primary btn-lg"><Icon name="play" size={18} /> Play our games</a>
+        <a href="#games" class="btn btn-primary btn-lg"><Icon name="play" size={18} /> Play my games</a>
         <a href="/devlog/" class="btn btn-outline btn-lg">Latest news</a>
       </div>
       <ul class="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start" data-reveal data-reveal-delay="0.4">

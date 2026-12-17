@@ -32,7 +32,7 @@ const jsonLd = {
   headline: post.data.title,
   description: post.data.excerpt,
   datePublished: post.data.date.toISOString(),
-  author: { '@type': 'Organization', name: `${studio.name} ${studio.suffix}` },
+  author: { '@type': 'Person', name: `${studio.name} ${studio.suffix}` },
   mainEntityOfPage: new URL(`/devlog/${post.id}/`, Astro.site).href,
 };
 ---
