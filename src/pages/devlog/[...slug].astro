@@ -24,7 +24,8 @@ interface Props {
 const { post, prev, next } = Astro.props;
 const { Content } = await render(post);
 const cover = resolveImage(post.filePath, post.data.cover);
-const game = post.data.game ? await getEntry('games', post.data.game) : undefined;
+const linked = post.data.game ? await getEntry('games', post.data.game) : undefined;
+const game = linked?.data.hidden ? undefined : linked;
 
 const jsonLd = {
   '@context': 'https://schema.org',

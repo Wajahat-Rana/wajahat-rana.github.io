@@ -32,6 +32,7 @@ const games = defineCollection({
     genres: z.array(z.string()).default([]),
     platforms: z.array(z.enum(PLATFORMS)).default([]),
     status: z.enum(STATUSES).default('released'),
+    hidden: z.boolean().default(false), // true keeps the game in the repo but off the site
     releaseDate: z.coerce.date().optional().nullable(),
     engine: z.string().default('Unity'),
     featured: z.boolean().default(false),

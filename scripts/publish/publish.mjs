@@ -173,6 +173,7 @@ async function stage(game, release, live) {
     version: meta.version,
     tagline: meta.tagline,
     status: meta.status,
+    hidden: live?.hidden || undefined, // set by hand in this repo; an update doesn't reveal the game
     platforms: [...platforms],
     genres: meta.genres,
     releaseDate: meta.releaseDate?.toISOString().slice(0, 10) ?? (live?.releaseDate ? String(live.releaseDate).slice(0, 10) : today),

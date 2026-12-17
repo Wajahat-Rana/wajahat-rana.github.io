@@ -130,6 +130,13 @@ Rebuild it or change `portfolio/`, raise `version` in `game.yml`, and publish ag
 published once, so a browser never mixes files from two builds. The page always follows `game.yml`;
 the first publish date stays unless `releaseDate` is set.
 
+## Hiding a game
+
+Add `hidden: true` to the top block of `src/content/games/<slug>/index.md`, then commit and push. The
+game leaves every page, its own pages and its build included, but its files stay in this repo. Delete
+the line to show it again. Publishing an update keeps it hidden. This repo and its releases are
+public, so an APK can still be found on GitHub.
+
 ## Removing a game
 
 In this repo, delete `src/content/games/<slug>/` and `public/builds/<slug>/`, then commit and push.

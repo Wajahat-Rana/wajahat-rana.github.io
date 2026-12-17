@@ -3,6 +3,7 @@ title: Hue Slide
 version: 1.0.1
 tagline: Slide glossy blocks into the crusher of their own color and watch them burst.
 status: released
+hidden: true
 platforms:
   - web
   - android

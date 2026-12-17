@@ -3,9 +3,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Game = CollectionEntry<'games'>;
 export type Post = CollectionEntry<'devlog'>;
 
-/** Every game, featured first, then by order and newest release. */
+/** Every game that isn't hidden, featured first, then by order and newest release. */
 export async function getGames(): Promise<Game[]> {
-  const games = await getCollection('games');
+  const games = await getCollection('games', (g) => !g.data.hidden);
   return games.sort((a, b) => {
     if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
     if (a.data.order !== b.data.order) return a.data.order - b.data.order;
