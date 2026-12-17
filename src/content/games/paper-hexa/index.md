@@ -1,6 +1,6 @@
 ---
 title: Paper Hexa
-version: 0.1.0
+version: 1.0.0
 tagline: A papercraft colour-sort puzzle. Drop hex stacks, merge matching
   colours, clear ten in a row.
 status: released
@@ -27,8 +27,8 @@ screenshots:
   - portrait-02.jpg
   - portrait-03.jpg
   - portrait-04.jpg
-hoverClip: /builds/paper-hexa/hover-0.1.0.mp4
-webgl: /builds/paper-hexa/0.1.0/index.html
+hoverClip: /builds/paper-hexa/hover-1.0.0.mp4
+webgl: /builds/paper-hexa/1.0.0/index.html
 webglOrientation: both
 controls: Drag a stack from the tray onto the board. Mouse or touch only.
 ---
