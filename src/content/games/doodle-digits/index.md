@@ -1,6 +1,6 @@
 ---
 title: Doodle Digits
-version: 0.1.0
+version: 1.0.0
 tagline: A chalk-drawn number runner. Swallow smaller numbers, dodge bigger ones
   and smash the finish ladder.
 status: released
@@ -28,8 +28,8 @@ screenshots:
   - portrait-02.jpg
   - portrait-03.jpg
   - portrait-04.jpg
-hoverClip: /builds/doodle-digits/hover-0.1.0.mp4
-webgl: /builds/doodle-digits/0.1.0/index.html
+hoverClip: /builds/doodle-digits/hover-1.0.0.mp4
+webgl: /builds/doodle-digits/1.0.0/index.html
 webglOrientation: both
 controls: Hold and drag to steer, or use ← / → (A / D). Space or Enter starts a
   run, P pauses.
