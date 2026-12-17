@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#553ADB">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Hue Slide</title>
+    <link rel="icon" href="data:,">
+    <!-- First script on the page: on Playgama it starts the SDK before anything of the game loads (see portal.js). -->
+    <script src="portal.js"></script>
+    <script src="fastload.js"></script>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <!-- The game fills the whole window on every device; Unity re-frames the board and HUD for any shape. -->
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <div id="loader">
+      <div class="rays" aria-hidden="true"></div>
+      <div class="candy" aria-hidden="true">
+        <i style="--c:#FF3B5C;--x:-38vmin;--y:-24vmin;--s:9vmin;--r:-14deg;--d:0s"></i>
+        <i style="--c:#2F8CFF;--x:34vmin;--y:-28vmin;--s:11vmin;--r:12deg;--d:-1.2s"></i>
+        <i style="--c:#22D67A;--x:-43vmin;--y:6vmin;--s:8vmin;--r:20deg;--d:-2.1s"></i>
+        <i style="--c:#FFC531;--x:42vmin;--y:4vmin;--s:10vmin;--r:-8deg;--d:-0.6s"></i>
+        <i style="--c:#A35BFF;--x:-16vmin;--y:-40vmin;--s:7vmin;--r:6deg;--d:-1.7s"></i>
+        <i style="--c:#18D8E8;--x:20vmin;--y:-42vmin;--s:7vmin;--r:-18deg;--d:-2.6s"></i>
+      </div>
+      <div class="logo" aria-label="Hue Slide">
+        <div class="line"><span style="color:#FF3B5C">H</span><span style="color:#FFC531">U</span><span style="color:#18D8E8">E</span></div>
+        <div class="line small"><span style="color:#22D67A">S</span><span style="color:#2F8CFF">L</span><span style="color:#A35BFF">I</span><span style="color:#FF7A1A">D</span><span style="color:#FF5CC8">E</span></div>
+      </div>
+      <div class="panel">
+        <div class="bar"><div class="fill" id="loader-fill"><div class="gloss"></div></div></div>
+        <div class="hint" id="loader-hint">Loading… <span id="loader-pct">0%</span></div>
+        <div class="tip" id="loader-tip">Slide every block into the crusher of its own color</div>
+      </div>
+    </div>
+    <noscript><div class="noscript">Hue Slide needs JavaScript to run.</div></noscript>
+
+    <script>
+      var canvas = document.getElementById("unity-canvas");
+      var loader = document.getElementById("loader");
+      var fill = document.getElementById("loader-fill");
+      var hint = document.getElementById("loader-hint");
+      var pct = document.getElementById("loader-pct");
+      var tip = document.getElementById("loader-tip");
+
+      // A few friendly pointers while the game downloads.
+      var tips = [
+        "Slide every block into the crusher of its own color",
+        "Fewer moves earn more stars — try to beat par",
+        "Stuck? Tap HINT for the next best move",
+        "Clear a chapter to unlock a new block style",
+        "A new daily puzzle is waiting every day",
+        "Turn on Color symbols in Settings to match by shape"
+      ];
+      var tipIndex = 0;
+      var tipTimer = setInterval(function () {
+        tip.classList.add("swap");
+        setTimeout(function () {
+          tipIndex = (tipIndex + 1) % tips.length;
+          tip.textContent = tips[tipIndex];
+          tip.classList.remove("swap");
+        }, 260);
+      }, 3200);
+
+      // Sharp on high-DPI screens, but capped: a phone at 3x would render ~9x the pixels of 1x for little visible
+      // gain and drain the battery. 2x keeps edges crisp everywhere.
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Keep pinch-zoom, double-tap zoom, scrolling and the long-press menu from fighting the drag controls.
+      ["gesturestart", "gesturechange", "dblclick", "contextmenu"].forEach(function (e) {
+        document.addEventListener(e, function (ev) { ev.preventDefault(); }, { passive: false });
+      });
+      document.addEventListener("touchmove", function (ev) { ev.preventDefault(); }, { passive: false });
+
+      var config = {
+        arguments: [],
+        dataUrl: "Build/c80ff64796ba5297addf3f9bac5fbdad.data.unityweb",
+        frameworkUrl: "Build/4436c755af750f53df9b0f76276bd1b6.framework.js.unityweb",
+        codeUrl: "Build/a20bf368a7fa313f91ca5be6d69f52f1.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "RWS",
+        productName: "Hue Slide",
+        productVersion: "1.0.0",
+        devicePixelRatio: dpr,
+      };
+
+      // Two sources feed the bar (our downloads, then Unity); it never steps back.
+      var shown = 0;
+      function showProgress(progress) {
+        if (hint.classList.contains("error")) return; // a download still running must not write over the message
+        shown = Math.max(shown, progress);
+        // Download is ~90% of the wait; the rest is compiling, which reports progress = 0.9..1 in one go.
+        fill.style.width = Math.round(10 + shown * 90) + "%";
+        pct.textContent = Math.round(shown * 100) + "%";
+        if (shown >= 0.9) hint.firstChild.textContent = "Almost there… ";
+        HueSlidePortal.progress(shown * 100);
+      }
+
+      // Playgama's SDK (if this is Playgama) comes first; elsewhere this goes straight on.
+      HueSlidePortal.ready.then(function () {
+        return Promise.all([
+          HueSlideFast.start(config, function (part) { showProgress(part * 0.9); }),
+          new Promise(function (resolve, reject) {
+            var script = document.createElement("script");
+            script.src = "Build/f24c2bad4be4b8caa9b3b97f186ed662.loader.js";
+            script.onload = resolve;
+            script.onerror = function () { reject("couldn't load the game files"); };
+            document.body.appendChild(script);
+          })
+        ]);
+      }).then(function (parts) {
+        var fast = parts[0];
+        if (!fast) return createUnityInstance(canvas, config, showProgress);
+        // Unity counts the files we already have from 0; only its last stretch is news.
+        var game = createUnityInstance(canvas, fast.config, function (p) { if (p >= 0.9) showProgress(p); });
+        return Promise.race([game, fast.failed]).then(fast.release);
+      }).then(function () {
+        fill.style.width = "100%";
+        clearInterval(tipTimer);
+        // Let the bar visibly fill, then fade into the title screen (which plays its own entrance).
+        setTimeout(function () { loader.classList.add("done"); }, 250);
+        setTimeout(function () { loader.style.display = "none"; }, 800);
+        canvas.focus();
+      }).catch(function (message) {
+        // Show it on our own loader, also when Playgama's loading screen was covering the page.
+        document.documentElement.classList.remove("portal");
+        var overlay = document.getElementById("loading-overlay");
+        if (overlay) overlay.remove();
+        // Most failures are old browsers without WebGL 2 or phones out of memory; say so plainly.
+        hint.textContent = "Sorry, the game couldn't start on this browser. Try an up-to-date Chrome, Safari or Firefox. (" + message + ")";
+        hint.classList.add("error");
+        clearInterval(tipTimer);
+        tip.style.display = "none";
+      });
+    </script>
+  </body>
+</html>

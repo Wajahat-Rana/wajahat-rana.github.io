@@ -1,0 +1,201 @@
+@font-face {
+  font-family: "Lilita One";
+  src: url("LilitaOne-Regular.ttf") format("truetype");
+  font-display: block;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* Same candy sky as the game, so loading and any browser chrome gaps blend in. */
+  background: linear-gradient(180deg, #FF8FC8 0%, #A66CFF 45%, #553ADB 100%) fixed;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+#unity-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  background: transparent;
+  touch-action: none;
+}
+
+#loader {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 5vmin, 48px);
+  font-family: "Lilita One", system-ui, sans-serif;
+  color: #fff;
+  background: linear-gradient(180deg, #FF8FC8 0%, #A66CFF 45%, #553ADB 100%);
+  overflow: hidden;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  z-index: 10;
+}
+#loader.done { opacity: 0; transform: scale(1.04); pointer-events: none; }
+
+/* Soft light rays turning slowly behind the logo, like the title screen. */
+#loader .rays {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 240, 255, 0.16) 0deg 9deg, rgba(255, 240, 255, 0) 9deg 25.7deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 25%, transparent 60%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 25%, transparent 60%);
+  animation: spin 40s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Glossy candy blocks drifting around the logo. */
+#loader .candy { position: absolute; left: 50%; top: 42%; width: 0; height: 0; }
+#loader .candy i {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 26%;
+  border: max(3px, 0.6vmin) solid #2A1470;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.08) 48%, rgba(0, 0, 0, 0) 50%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, white) 0%, var(--c) 70%);
+  box-shadow: inset 0 calc(var(--s) * -0.14) 0 rgba(0, 0, 0, 0.2), 0 1.4vmin 2.4vmin rgba(42, 14, 110, 0.35);
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  animation: drift 5.5s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes drift {
+  0%, 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  50% { transform: translate(calc(var(--x) + 1.5vmin), calc(var(--y) - 2.5vmin)) rotate(calc(var(--r) + 8deg)); }
+}
+
+#loader .logo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.95;
+  animation: wobble 2.6s ease-in-out infinite, logoIn 0.7s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+#loader .logo .line {
+  font-size: clamp(64px, 17vmin, 180px);
+  letter-spacing: 0.02em;
+  /* Sticker lettering: thick violet rim plus a soft drop, like the in-game titles. */
+  text-shadow:
+    -5px -5px 0 #2A1470, 5px -5px 0 #2A1470, -5px 5px 0 #2A1470, 5px 5px 0 #2A1470,
+    0 -6px 0 #2A1470, 0 6px 0 #2A1470, -6px 0 0 #2A1470, 6px 0 0 #2A1470,
+    0 16px 0 rgba(42, 20, 112, 0.45);
+}
+#loader .logo .line.small {
+  font-size: clamp(50px, 13vmin, 140px);
+  transform: rotate(3deg);
+}
+@keyframes wobble {
+  0%, 100% { rotate: -2deg; }
+  50% { rotate: 2deg; translate: 0 -4px; }
+}
+@keyframes logoIn {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Bar, status and tip in one glassy panel. */
+#loader .panel {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vmin, 14px);
+  padding: clamp(16px, 3vmin, 26px) clamp(20px, 4vmin, 36px);
+  border-radius: clamp(20px, 3.5vmin, 32px);
+  background: rgba(40, 14, 110, 0.38);
+  border: 3px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1.2vmin 3vmin rgba(30, 8, 90, 0.3);
+  animation: rise 0.6s 0.2s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+@keyframes rise {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+#loader .bar {
+  width: min(calc(100vw - 100px), 440px);
+  height: clamp(22px, 3.6vmin, 32px);
+  border-radius: 999px;
+  background: rgba(30, 10, 90, 0.6);
+  border: 4px solid #2A1470;
+  box-shadow: 0 5px 0 rgba(42, 20, 112, 0.45);
+  overflow: hidden;
+}
+#loader .fill {
+  position: relative;
+  width: 10%;
+  height: 100%;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 10px, rgba(255, 255, 255, 0) 10px 20px),
+    linear-gradient(180deg, #FFE08A 0%, #FFC531 55%, #F2A300 100%);
+  background-size: 28px 28px, 100% 100%;
+  animation: stripes 0.8s linear infinite;
+  transition: width 0.3s ease;
+}
+#loader .fill .gloss {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 3px;
+  height: 35%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+}
+@keyframes stripes { to { background-position: 28px 0, 0 0; } }
+
+#loader .hint {
+  font-size: clamp(18px, 2.9vmin, 26px);
+  text-shadow: 0 2px 0 #2A1470;
+  max-width: 80vw;
+  text-align: center;
+}
+#loader .hint.error { color: #FFE08A; }
+#loader .tip {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
+  font-size: clamp(13px, 2.1vmin, 17px);
+  opacity: 0.85;
+  max-width: min(76vw, 440px);
+  text-align: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#loader .tip.swap { opacity: 0; transform: translateY(6px); }
+
+@media (prefers-reduced-motion: reduce) {
+  #loader .rays, #loader .candy i, #loader .logo, #loader .fill, #loader .panel { animation: none; }
+}
+
+.noscript {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: "Lilita One", system-ui, sans-serif; color: #fff; font-size: 24px; z-index: 20;
+}
+
+/* On Playgama its own loading screen covers the wait (portal.js removes the class if the game starts without the SDK). */
+.portal #loader { visibility: hidden; }
