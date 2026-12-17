@@ -1,10 +1,11 @@
 ---
 title: Hue Slide
-version: 1.0.0
+version: 1.0.1
 tagline: Slide glossy blocks into the crusher of their own color and watch them burst.
 status: released
 platforms:
   - web
+  - android
 genres:
   - Puzzle
   - Casual
@@ -28,11 +29,14 @@ screenshots:
   - portrait-02.jpg
   - portrait-03.jpg
   - portrait-04.jpg
-hoverClip: /builds/hue-slide/hover-1.0.0.mp4
-webgl: /builds/hue-slide/1.0.0/index.html
+hoverClip: /builds/hue-slide/hover-1.0.1.mp4
+webgl: /builds/hue-slide/1.0.1/index.html
 webglOrientation: both
 controls: Drag a block with the mouse or your finger. Line it up with the
   crusher of its color to crush it.
+apkUrl: https://github.com/Wajahat-Rana/wajahat-rana.github.io/releases/download/hue-slide-v1.0.1/hue-slide-v1.0.1.apk
+apkSizeMB: 26
+minAndroid: "7.1"
 ---
 
 Every board is packed with glossy blocks, and each one has to leave through the crusher of its

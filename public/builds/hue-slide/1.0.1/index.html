@@ -79,13 +79,13 @@
 
       var config = {
         arguments: [],
-        dataUrl: "Build/c80ff64796ba5297addf3f9bac5fbdad.data.unityweb",
-        frameworkUrl: "Build/4436c755af750f53df9b0f76276bd1b6.framework.js.unityweb",
-        codeUrl: "Build/a20bf368a7fa313f91ca5be6d69f52f1.wasm.unityweb",
+        dataUrl: "Build/c209edbd4e5c68c384746b1773ceb804.data.unityweb",
+        frameworkUrl: "Build/966df241aea33bbfc935cb89bf9dfa7d.framework.js.unityweb",
+        codeUrl: "Build/b8b14c9051f4835eeda4011504c780c8.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "RWS",
         productName: "Hue Slide",
-        productVersion: "1.0.0",
+        productVersion: "1.0.1",
         devicePixelRatio: dpr,
       };
 
@@ -107,7 +107,7 @@
           HueSlideFast.start(config, function (part) { showProgress(part * 0.9); }),
           new Promise(function (resolve, reject) {
             var script = document.createElement("script");
-            script.src = "Build/f24c2bad4be4b8caa9b3b97f186ed662.loader.js";
+            script.src = "Build/1015cca9a2f0622007bca3fe2eb42bc5.loader.js";
             script.onload = resolve;
             script.onerror = function () { reject("couldn't load the game files"); };
             document.body.appendChild(script);

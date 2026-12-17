@@ -3,7 +3,7 @@
 //
 // One build runs everywhere:
 //  - On Playgama (and in its QA tool) the SDK loads first, then the save is read, then Unity starts.
-//  - Anywhere else nothing of the SDK is requested or run: no ads, no ad buttons, saves stay in PlayerPrefs.
+//  - Anywhere else nothing of the SDK is requested or run: no ads, no ad buttons, and the save stays in this browser.
 //  - If the SDK is blocked, broken or too slow on Playgama, the game starts without it, exactly like elsewhere.
 (function () {
   "use strict";
@@ -14,6 +14,7 @@
   var SDK_URLS = ["https://bridge.playgama.com/v2/stable/playgama-bridge.js", "playgama-bridge.js"]; // the second ships with the build
   var SCRIPT_TIMEOUT = 2500, START_TIMEOUT = 12000;
   var SAVE_KEY = "save", SAVE_DELAY = 300;
+  var LOCAL_KEY = "hueslide.save", OLD_KEY = "hs.save", OLD_SAVE_TIMEOUT = 3000; // the save when there is no SDK
   var INTERSTITIAL_TIMEOUT = 8000, REWARDED_TIMEOUT = 25000; // how long an ad may take to open before the game goes on
 
   // ---------------------------------------------------------------- sound
@@ -71,6 +72,8 @@
     ready: null,            // promise of `active`; never rejects
     listen: function (callback) { listener = callback; },
     write: write,
+    readLocal: function () { return localSave() || found; },
+    writeLocal: writeLocal,
     showAd: showAd,
     progress: function (percent) { if (portal.active) quietly(function () { bridge.setGameLoadingProgress(percent); }); },
     gameReady: function () { message("game_ready"); },
@@ -104,7 +107,7 @@
       .then(function (loaded) {
         bridge = loaded;
         bridge.engine = "unity";
-        bridge.gameVersion = "1.0.0";
+        bridge.gameVersion = "1.0.1";
         return bridge.initialize();
       })
       .then(function () {
@@ -144,9 +147,10 @@
       var overlay = document.getElementById("loading-overlay"); // Playgama's loading screen may be left standing
       if (overlay) overlay.remove();
       document.documentElement.classList.remove("portal");
-      return portal.active = false;
+      portal.active = false;
+      return adoptOldSave();
     });
-  } else portal.ready = Promise.resolve(false);
+  } else portal.ready = adoptOldSave();
 
   function setPaused(paused) {
     portal.paused = !!paused;
@@ -190,6 +194,88 @@
     if (json === null || json === written || !canWrite || !portal.active) return;
     written = json;
     quietly(function () { return bridge.storage.set(SAVE_KEY, json); });
+  }
+
+  // ---------------------------------------------------------------- the save without the SDK
+
+  // Kept in localStorage, which belongs to the whole site. Unity's own PlayerPrefs belong to the exact page address, so
+  // on a site that gives every version its own folder each update looked like a new game.
+  var found = "";
+
+  function localSave() { // null = never saved here
+    try { return localStorage.getItem(LOCAL_KEY); } catch (e) { return null; }
+  }
+
+  function writeLocal(json) { // false = the browser won't keep it; the game then uses PlayerPrefs
+    found = "";
+    try {
+      localStorage.setItem(LOCAL_KEY, json);
+      return true;
+    } catch (e) {
+      try { localStorage.removeItem(LOCAL_KEY); } catch (e2) { } // or an old save would win over the newer PlayerPrefs
+      return false;
+    }
+  }
+
+  // Versions up to 1.0.0 saved in PlayerPrefs. The first time a newer one runs on a site, the latest of those saves from
+  // any address moves over. Never rejects; resolves to false, the value of `ready` without an SDK.
+  function adoptOldSave() {
+    if (localSave() !== null) return Promise.resolve(false);
+    return Promise.race([readOldSave(), after(OLD_SAVE_TIMEOUT, "timed out")]).then(function (json) {
+      if (json && !writeLocal(json)) found = json;
+      return false;
+    }).catch(function (error) {
+      console.warn("[Hue Slide] Couldn't look for an older save: " + (error && error.message || error));
+      return false;
+    });
+  }
+
+  // Unity keeps its files in the IndexedDB database "/idbfs": one PlayerPrefs file per page address, all games together.
+  function readOldSave() {
+    return new Promise(function (resolve, reject) {
+      var open = indexedDB.open("/idbfs"), isNew = false;
+      open.onupgradeneeded = function () { isNew = true; open.transaction.abort(); }; // nothing there: don't create it
+      open.onerror = function () { isNew ? resolve("") : reject(open.error); };
+      open.onsuccess = function () {
+        var db = open.result, newest = 0, json = "";
+        function done(error) { db.close(); error ? reject(error) : resolve(json); }
+        db.onversionchange = function () { db.close(); };
+        if (!db.objectStoreNames.contains("FILE_DATA")) return done();
+        var cursor = db.transaction("FILE_DATA").objectStore("FILE_DATA").openCursor();
+        cursor.onerror = function () { done(cursor.error); };
+        cursor.onsuccess = function () {
+          var at = cursor.result;
+          if (!at) return done();
+          if (/\/PlayerPrefs$/.test(at.key) && at.value && at.value.contents) {
+            var time = +at.value.timestamp || 1, text = time > newest ? saveInPlayerPrefs(at.value.contents) : "";
+            if (text) { newest = time; json = text; }
+          }
+          at.continue();
+        };
+      };
+    });
+  }
+
+  // In a PlayerPrefs file a text is: the key's length and the key, then the value's length (one byte; from 128 on, a
+  // byte 128 and four bytes) and the value. Returns "" unless it really is a Hue Slide save.
+  function saveInPlayerPrefs(contents) {
+    try {
+      var bytes = new Uint8Array(contents), key = String.fromCharCode(OLD_KEY.length) + OLD_KEY;
+      for (var i = 0; i + key.length < bytes.length; i++) {
+        var k = 0;
+        while (k < key.length && bytes[i + k] === key.charCodeAt(k)) k++;
+        if (k < key.length) continue;
+        var at = i + k, size = bytes[at++];
+        if (size === 128) {
+          size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(at, true);
+          at += 4;
+        }
+        if (at + size > bytes.length) continue;
+        var json = new TextDecoder().decode(bytes.subarray(at, at + size));
+        if (Array.isArray(JSON.parse(json).levels)) return json;
+      }
+    } catch (e) { } // not readable as a save
+    return "";
   }
 
   // ---------------------------------------------------------------- ads
