@@ -59,6 +59,37 @@
   window.addEventListener("pagehide", function () { flushSave(); silence("hidden", true); });
   window.addEventListener("pageshow", function () { silence("hidden", document.hidden); });
 
+  // ---------------------------------------------------------------- focus
+
+  // The SDK takes the game's frame losing focus ("blur") as the page being hidden: it pauses and mutes the game until
+  // the frame gets a "focus" event back. An ad takes the focus (it is shown in Playgama's page, or in a frame of its
+  // own), and nothing hands it back when the ad closes. So the game stayed frozen after ads until a tap happened to
+  // focus the frame again, or the tab was hidden and shown (the SDK also listens for that). Unity itself stood still
+  // too while unfocused, which "Run In Background" (on since 2.0.0, see WebGLBuild.cs) now prevents.
+  //
+  // So after every ad, and on every tap or key in the game, the frame takes the focus back, and if the browser won't
+  // allow that, the SDK is told so anyway: a page the player can see, just played an ad in or just tapped, is in view.
+  var FOCUS_RETRIES = [0, 150, 500, 1200]; // ms after an ad: the focus can come and go while the ad's page closes
+  var refocusTimers = [];
+
+  function refocus() {
+    if (document.hidden || document.hasFocus()) return;
+    var canvas = document.getElementById("unity-canvas");
+    try {
+      if (canvas) canvas.focus({ preventScroll: true });
+      else window.focus();
+    } catch (e) { }
+    if (!document.hasFocus()) window.dispatchEvent(new FocusEvent("focus")); // what the SDK (and Unity) listen for
+  }
+  function refocusAfterAd() {
+    refocusTimers.splice(0).forEach(clearTimeout);
+    FOCUS_RETRIES.forEach(function (ms) { refocusTimers.push(setTimeout(refocus, ms)); });
+  }
+  // Capture: before the game's own handlers. After the browser's own focus change for this tap, not before it.
+  ["pointerdown", "touchstart", "keydown"].forEach(function (type) {
+    window.addEventListener(type, function () { setTimeout(refocus, 0); }, { capture: true, passive: true });
+  });
+
   // ---------------------------------------------------------------- starting the SDK
 
   var bridge = null, listener = null;
@@ -107,7 +138,7 @@
       .then(function (loaded) {
         bridge = loaded;
         bridge.engine = "unity";
-        bridge.gameVersion = "1.0.1";
+        bridge.gameVersion = "2.0.0";
         return bridge.initialize();
       })
       .then(function () {
@@ -319,6 +350,7 @@
     var watched = ad.rewarded;
     ad = null;
     silence("portal", portal.paused);
+    refocusAfterAd();
     answer(watched);
   }
 
