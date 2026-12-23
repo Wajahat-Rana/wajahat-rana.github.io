@@ -14,7 +14,9 @@
         { "id": "revive" },
         { "id": "double_coins" },
         { "id": "upgrade" },
-        { "id": "shop_item" }
+        { "id": "shop_item" },
+        { "id": "head_start" },
+        { "id": "daily_gift" }
       ]
     },
     "banner": {

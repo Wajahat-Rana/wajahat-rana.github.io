@@ -1,6 +1,6 @@
 // Offline support: the page itself (and the Playgama SDK file + config) is network-first (so updates arrive straight away), everything else is
 // cache-first (hashed build files never change). Bump VERSION to drop old caches.
-const VERSION = 'nr-v3';
+const VERSION = 'nr-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
