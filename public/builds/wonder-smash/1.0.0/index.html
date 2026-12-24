@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#4A93DB">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Wonder Smash</title>
+    <link rel="icon" type="image/png" href="TemplateData/favicon.png">
+    <link rel="apple-touch-icon" href="TemplateData/favicon.png">
+    <!-- First script on the page: on Playgama it starts the SDK before anything of the game loads (see portal.js). -->
+    <script src="portal.js"></script>
+    <script src="fastload.js"></script>
+    <link rel="preload" href="TemplateData/AlfaSlabOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <!-- The game fills the whole window on every device; Unity re-frames the scene and the UI for any shape. -->
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <div id="loader">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="blocks" aria-hidden="true">
+        <i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i>
+      </div>
+      <div class="logo" aria-label="Wonder Smash">
+        <div class="word">WONDER</div>
+        <div class="word big">SMASH</div>
+      </div>
+      <div class="panel">
+        <div class="bar"><div class="fill" id="loader-fill"><div class="gloss"></div></div></div>
+        <div class="hint" id="loader-hint">Loading… <span id="loader-pct">0%</span></div>
+      </div>
+    </div>
+    <noscript><div class="noscript">Wonder Smash needs JavaScript to run.</div></noscript>
+
+    <script>
+      var canvas = document.getElementById("unity-canvas");
+      var loader = document.getElementById("loader");
+      var fill = document.getElementById("loader-fill");
+      var hint = document.getElementById("loader-hint");
+      var pct = document.getElementById("loader-pct");
+
+      // Sharp on high-DPI screens, but capped: a phone at 3x would render ~2.25x the pixels of 2x for little visible
+      // gain, and a 3D scene with physics needs that time for frames.
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Keep pinch-zoom, double-tap zoom, scrolling, text selection and the long-press menu from fighting the drag aim.
+      ["gesturestart", "gesturechange", "dblclick", "contextmenu", "selectstart"].forEach(function (e) {
+        document.addEventListener(e, function (ev) { ev.preventDefault(); }, { passive: false });
+      });
+      document.addEventListener("touchmove", function (ev) { ev.preventDefault(); }, { passive: false });
+
+      var config = {
+        arguments: [],
+        dataUrl: "Build/fdff3f171cf732419f3721409c85b99a.data.unityweb",
+        frameworkUrl: "Build/42ebb1852393a6ca0f0392d7c5bbd164.framework.js.unityweb",
+        codeUrl: "Build/57e60fa7fd15be3a5ad14042e6bbcad9.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Wonder Smash",
+        productVersion: "1.0.0",
+        devicePixelRatio: dpr,
+        // Unity's own "not supported on mobile" banner and its warnings: the game runs on phones by design.
+        showBanner: function (message, type) { if (type === "error") console.error(message); else console.warn(message); }
+      };
+
+      // Two sources feed the bar (our downloads, then Unity); it never steps back.
+      var shown = 0;
+      function showProgress(progress) {
+        if (hint.classList.contains("error")) return; // a download still running must not write over the message
+        shown = Math.max(shown, progress);
+        // Download is ~90% of the wait; the rest is compiling, which reports progress = 0.9..1 in one go.
+        fill.style.width = Math.round(8 + shown * 92) + "%";
+        pct.textContent = Math.round(shown * 100) + "%";
+        if (shown >= 0.9) hint.firstChild.textContent = "Almost there… ";
+        WonderSmashPortal.progress(shown * 100);
+      }
+
+      // Playgama's SDK (if this is Playgama) comes first; elsewhere this goes straight on.
+      WonderSmashPortal.ready.then(function () {
+        return Promise.all([
+          WonderSmashFast.start(config, function (part) { showProgress(part * 0.9); }),
+          new Promise(function (resolve, reject) {
+            var script = document.createElement("script");
+            script.src = "Build/5eeac6a15057075fe4a3412ec0a9c2b2.loader.js";
+            script.onload = resolve;
+            script.onerror = function () { reject("couldn't load the game files"); };
+            document.body.appendChild(script);
+          })
+        ]);
+      }).then(function (parts) {
+        var fast = parts[0];
+        if (!fast) return createUnityInstance(canvas, config, showProgress);
+        // Unity counts the files we already have from 0; only its last stretch is news.
+        var game = createUnityInstance(canvas, fast.config, function (p) { if (p >= 0.9) showProgress(p); });
+        return Promise.race([game, fast.failed]).then(function (instance) { fast.release(); return instance; });
+      }).then(function () {
+        fill.style.width = "100%";
+        // Let the bar visibly fill, then fade into the game (which plays its own camera intro).
+        setTimeout(function () { loader.classList.add("done"); }, 200);
+        setTimeout(function () { loader.style.display = "none"; }, 750);
+        canvas.focus();
+      }).catch(function (message) {
+        // Show it on our own loader, also when Playgama's loading screen was covering the page.
+        document.documentElement.classList.remove("portal");
+        var overlay = document.getElementById("loading-overlay");
+        if (overlay) overlay.remove();
+        // Most failures are old browsers without WebGL 2 or phones out of memory; say so plainly.
+        hint.textContent = "Sorry, the game couldn't start on this browser. Try an up-to-date Chrome, Safari, Edge or Firefox. (" + message + ")";
+        hint.classList.add("error");
+      });
+    </script>
+  </body>
+</html>
