@@ -6,6 +6,9 @@
  *   publish <game repo>   check, write the game's page and builds into this repo, build the site,
  *                         attach the APK to a GitHub release, then commit and push
  *                         (.github/workflows/deploy.yml puts the site on GitHub Pages)
+ *   publish <game repo> --hidden
+ *                         the same, with the game hidden from the first push and its APK in a draft
+ *                         release, so nothing of it is public until it is revealed
  *
  * Each version's build has its own folder (public/builds/<slug>/<version>/) and only the current
  * version is kept, so a page cached by a browser never mixes two builds.
@@ -29,11 +32,14 @@ const PAGES_WARN_BYTES = 0.8 * PAGES_LIMIT_BYTES;
 /** An expected stop: printed as a message, without a stack trace. */
 class PublishError extends Error {}
 
-const [command, gameArg] = process.argv.slice(2);
-if (!['check', 'publish'].includes(command) || !gameArg) {
-  console.error('Usage: npm run game:check -- <game repo>\n       npm run game:publish -- <game repo>');
+const [command, gameArg, ...flags] = process.argv.slice(2);
+const unknown = flags.filter((f) => f !== '--hidden');
+if (!['check', 'publish'].includes(command) || !gameArg || unknown.length) {
+  console.error('Usage: npm run game:check -- <game repo>\n       npm run game:publish -- <game repo> [--hidden]');
   process.exit(2);
 }
+/** Publish hidden: kept off every page from the first push (docs/PUBLISHING.md, "Hiding a game"). */
+const publishHidden = flags.includes('--hidden');
 
 try {
   // npm runs scripts from this repo's root; resolve the path from where it was typed.
@@ -61,6 +67,7 @@ async function publish(game) {
   if (live?.version === version) throw new PublishError(`${title} ${version} is already published. Raise version in game.yml.`);
   if (game.apk) run('gh', '--version'); // fail now, not after the build, when the GitHub CLI is missing
   const release = releaseOf(game);
+  release.hidden = Boolean(live?.hidden || publishHidden);
 
   const inHead = folders.filter((f) => exists(`HEAD:${f}`));
   try {
@@ -99,6 +106,7 @@ async function publish(game) {
     }
   }
   console.log(`✓ Pushed. GitHub Pages updates in about 2 minutes: ${SITE_URL}/games/${slug}/`);
+  if (release.hidden) console.log('  The game is hidden: it shows on no page until `hidden: true` is removed from its index.md.');
   console.log(`  Progress: https://github.com/${SITE_REPO}/actions`);
 }
 
@@ -173,7 +181,7 @@ async function stage(game, release, live) {
     version: meta.version,
     tagline: meta.tagline,
     status: meta.status,
-    hidden: live?.hidden || undefined, // set by hand in this repo; an update doesn't reveal the game
+    hidden: release.hidden || undefined, // --hidden, or set by hand in this repo; an update doesn't reveal the game
     platforms: [...platforms],
     genres: meta.genres,
     releaseDate: meta.releaseDate?.toISOString().slice(0, 10) ?? (live?.releaseDate ? String(live.releaseDate).slice(0, 10) : today),
@@ -220,7 +228,9 @@ async function attachApk(game, release) {
       run('gh', 'release', 'upload', release.tag, file, '--clobber', '--repo', SITE_REPO);
     } else {
       const notes = game.meta.changelog ?? `${game.meta.title} ${game.meta.version} for Android.`;
-      run('gh', 'release', 'create', release.tag, file, '--repo', SITE_REPO, '--title', `${game.meta.title} ${game.meta.version}`, '--notes', notes);
+      // A hidden game's APK waits in a draft (only the repo's members see it) until the game is revealed.
+      const draft = release.hidden ? ['--draft'] : [];
+      run('gh', 'release', 'create', release.tag, file, '--repo', SITE_REPO, '--title', `${game.meta.title} ${game.meta.version}`, '--notes', notes, ...draft);
     }
   } finally {
     await rm(tmp, { recursive: true, force: true });

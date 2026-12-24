@@ -137,6 +137,12 @@ game leaves every page, its own pages and its build included, but its files stay
 the line to show it again. Publishing an update keeps it hidden. This repo and its releases are
 public, so an APK can still be found on GitHub.
 
+To publish a new game hidden from the start, add `--hidden`:
+`npm run game:publish -- ../My-Game --hidden`. Its APK goes into a **draft** release, which only this
+repo's members can see. To reveal it later, delete `hidden: true` from its `index.md`, commit and push,
+and publish the release: `gh release edit <slug>-v<version> --draft=false` (until then the page's
+download link gives a 404).
+
 ## Removing a game
 
 In this repo, delete `src/content/games/<slug>/` and `public/builds/<slug>/`, then commit and push.
