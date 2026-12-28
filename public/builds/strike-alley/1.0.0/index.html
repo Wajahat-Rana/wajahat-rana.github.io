@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#08040f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Strike Alley</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #08040f;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior: none;
+      }
+
+      #unity-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: none;
+        background: #08040f;
+      }
+
+      /* Reports the notch and home-bar insets to the game (read by Unity's SafeAreaPanel), so the interface avoids
+         them while the 3D view stays full-bleed. */
+      #safe-area-probe {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      #loader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: radial-gradient(circle at 50% 40%, #2a0b45 0%, #08040f 65%);
+        transition: opacity 0.45s ease;
+      }
+
+      #loader.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .logo {
+        font-weight: 900;
+        font-style: italic;
+        font-size: clamp(36px, 9vw, 72px);
+        letter-spacing: 0.04em;
+        line-height: 1;
+        text-align: center;
+      }
+
+      .logo .strike { color: #ff3a9a; text-shadow: 0 0 22px rgba(255, 58, 154, 0.6); }
+      .logo .alley { color: #40e6ff; text-shadow: 0 0 22px rgba(64, 230, 255, 0.6); }
+
+      .bar {
+        width: min(64vw, 320px);
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+
+      .bar > div {
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #ff3a9a, #40e6ff);
+        transition: width 0.2s ease;
+      }
+
+      #error {
+        display: none;
+        max-width: 80vw;
+        color: #ffb3c8;
+        font-size: 14px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="safe-area-probe"></div>
+    <div id="loader">
+      <div class="logo"><span class="strike">STRIKE</span><br><span class="alley">ALLEY</span></div>
+      <div class="bar"><div id="progress"></div></div>
+      <div id="error"></div>
+    </div>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const loader = document.querySelector("#loader");
+      const progress = document.querySelector("#progress");
+      const error = document.querySelector("#error");
+
+      const config = {
+        arguments: [],
+        dataUrl: "Build/WebGL.data.unityweb",
+        frameworkUrl: "Build/WebGL.framework.js.unityweb",
+        codeUrl: "Build/WebGL.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Strike Alley",
+        productVersion: "1.0.0",
+        devicePixelRatio: pickPixelRatio(),
+      };
+
+      // Phones report 3x density; 2x looks the same and is far cheaper. Big high-density desktop screens are also
+      // capped to a pixel budget, so a 4K or Retina window never renders more than about 2560 x 1440.
+      function pickPixelRatio() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const cssPixels = Math.max(1, window.innerWidth * window.innerHeight);
+        const budget = 2560 * 1440;
+        return cssPixels * ratio * ratio > budget ? Math.max(1, Math.sqrt(budget / cssPixels)) : ratio;
+      }
+
+      const script = document.createElement("script");
+      script.src = "Build/WebGL.loader.js";
+      script.onload = () => {
+        createUnityInstance(canvas, config, (value) => {
+          progress.style.width = `${Math.round(value * 100)}%`;
+        }).then((instance) => {
+          window.unityInstance = instance;
+          window.addEventListener("resize", () => { instance.Module.devicePixelRatio = pickPixelRatio(); });
+          loader.classList.add("done");
+          setTimeout(() => loader.remove(), 500);
+        }).catch((message) => {
+          error.textContent = message;
+          error.style.display = "block";
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
