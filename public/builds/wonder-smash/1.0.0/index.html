@@ -55,9 +55,9 @@
 
       var config = {
         arguments: [],
-        dataUrl: "Build/fdff3f171cf732419f3721409c85b99a.data.unityweb",
-        frameworkUrl: "Build/42ebb1852393a6ca0f0392d7c5bbd164.framework.js.unityweb",
-        codeUrl: "Build/57e60fa7fd15be3a5ad14042e6bbcad9.wasm.unityweb",
+        dataUrl: "Build/24a33da132ae7f26f34a7a2cf1b05d36.data.unityweb",
+        frameworkUrl: "Build/32fb58063627b6f411607cd56fa477c9.framework.js.unityweb",
+        codeUrl: "Build/b4ce513dd958c1ea8b3e73208a434a27.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Wonder Smash",
@@ -85,7 +85,7 @@
           WonderSmashFast.start(config, function (part) { showProgress(part * 0.9); }),
           new Promise(function (resolve, reject) {
             var script = document.createElement("script");
-            script.src = "Build/5eeac6a15057075fe4a3412ec0a9c2b2.loader.js";
+            script.src = "Build/1b21323eb7d48f5389b258279c499ea3.loader.js";
             script.onload = resolve;
             script.onerror = function () { reject("couldn't load the game files"); };
             document.body.appendChild(script);
