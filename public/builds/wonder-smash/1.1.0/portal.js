@@ -133,7 +133,7 @@
       .then(function (loaded) {
         bridge = loaded;
         bridge.engine = "unity";
-        bridge.gameVersion = "1.0.0";
+        bridge.gameVersion = "1.1.0";
         return bridge.initialize();
       })
       .then(function () {

@@ -1,6 +1,6 @@
 ---
 title: Wonder Smash
-version: 1.0.0
+version: 1.1.0
 tagline: Topple the world's wonders with a toy cannon. Find the weak spot and
   bring the whole tower down.
 status: released
@@ -30,11 +30,13 @@ screenshots:
   - portrait-02.jpg
   - portrait-03.jpg
   - portrait-04.jpg
-hoverClip: /builds/wonder-smash/hover-1.0.0.mp4
-webgl: /builds/wonder-smash/1.0.0/index.html
+hoverClip: /builds/wonder-smash/hover-1.1.0.mp4
+webgl: /builds/wonder-smash/1.1.0/index.html
 webglOrientation: both
 controls: Drag anywhere to aim, then release to fire. Knock every block off the table.
-changelog: First release.
+changelog: Softer, rounder sounds. Shots pass cleanly over the edge of the
+  table, only the block you hit goes flying, and a level ends the moment the
+  last block leaves the table.
 ---
 
 The Eiffel Tower, Big Ben, the Leaning Tower of Pisa, the Colosseum and 96 more landmarks stand on

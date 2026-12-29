@@ -55,13 +55,13 @@
 
       var config = {
         arguments: [],
-        dataUrl: "Build/24a33da132ae7f26f34a7a2cf1b05d36.data.unityweb",
-        frameworkUrl: "Build/32fb58063627b6f411607cd56fa477c9.framework.js.unityweb",
-        codeUrl: "Build/b4ce513dd958c1ea8b3e73208a434a27.wasm.unityweb",
+        dataUrl: "Build/76bb0642067076103b0ce2dcab292549.data.unityweb",
+        frameworkUrl: "Build/4f755b1758876305d14a48c60859c54e.framework.js.unityweb",
+        codeUrl: "Build/1598874c1b644485f02c61cab08d0816.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Wonder Smash",
-        productVersion: "1.0.0",
+        productVersion: "1.1.0",
         devicePixelRatio: dpr,
         // Unity's own "not supported on mobile" banner and its warnings: the game runs on phones by design.
         showBanner: function (message, type) { if (type === "error") console.error(message); else console.warn(message); }
@@ -85,7 +85,7 @@
           WonderSmashFast.start(config, function (part) { showProgress(part * 0.9); }),
           new Promise(function (resolve, reject) {
             var script = document.createElement("script");
-            script.src = "Build/1b21323eb7d48f5389b258279c499ea3.loader.js";
+            script.src = "Build/43538547980c4e17e20c83d4bcdda193.loader.js";
             script.onload = resolve;
             script.onerror = function () { reject("couldn't load the game files"); };
             document.body.appendChild(script);
