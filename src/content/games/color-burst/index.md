@@ -1,6 +1,6 @@
 ---
 title: Color Burst
-version: 1.0.0
+version: 1.1.0
 tagline: A one-thumb 3D runner. Paint your ball, smash the blocks in your color
   and dodge the rest.
 status: released
@@ -29,8 +29,8 @@ screenshots:
   - portrait-02.jpg
   - portrait-03.jpg
   - portrait-04.jpg
-hoverClip: /builds/color-burst/hover-1.0.0.mp4
-webgl: /builds/color-burst/1.0.0/index.html
+hoverClip: /builds/color-burst/hover-1.1.0.mp4
+webgl: /builds/color-burst/1.1.0/index.html
 webglOrientation: both
 controls: Drag or swipe to steer. On a computer, move the mouse or use ← / → (A
   / D). Space or Enter starts a run, P pauses.
