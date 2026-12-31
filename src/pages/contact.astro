@@ -5,6 +5,7 @@ import ContactForm from '../components/ContactForm.astro';
 import Socials from '../components/Socials.astro';
 import Icon from '../components/Icon.astro';
 import studio from '../data/studio.json';
+import experience from '../data/experience.json';
 ---
 
 <BaseLayout title="Contact" description={`Get in touch with ${studio.name} ${studio.suffix}.`}>
@@ -17,6 +18,13 @@ import studio from '../data/studio.json';
         <span>
           <span class="block text-xs font-bold tracking-wider text-muted uppercase">Email</span>
           <span class="font-bold text-ink">{studio.email}</span>
+        </span>
+      </a>
+      <a href={experience.cv} target="_blank" rel="noopener" class="card flex items-center gap-4 p-5 transition hover:shadow-[var(--shadow-lift)]">
+        <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand"><Icon name="file" /></span>
+        <span>
+          <span class="block text-xs font-bold tracking-wider text-muted uppercase">CV</span>
+          <span class="font-bold text-ink">View my CV (PDF)</span>
         </span>
       </a>
       <div class="card p-5">

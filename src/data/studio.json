@@ -13,18 +13,23 @@
   "tools": [
     "Unity",
     "C#",
+    "TypeScript",
+    "Three.js",
+    "PixiJS",
     "Blender",
-    "Git",
+    "Flutter",
+    "Firebase",
     "WebGL",
     "Android",
-    "IOS"
+    "iOS",
+    "Git"
   ],
   "socials": {
     "github": "https://github.com/Wajahat-Rana",
     "itch": "",
     "youtube": "",
     "x": "",
-    "linkedin": "",
+    "linkedin": "https://www.linkedin.com/in/wajahat-saleem-498861279",
     "discord": "",
     "playStore": ""
   }

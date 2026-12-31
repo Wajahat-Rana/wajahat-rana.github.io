@@ -1,14 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import MissionBand from '../components/MissionBand.astro';
 import Socials from '../components/Socials.astro';
 import Icon from '../components/Icon.astro';
 import studio from '../data/studio.json';
-import { getGames, studioStats } from '../lib/games';
+import experience from '../data/experience.json';
 
-const games = await getGames();
-const stats = studioStats(games, studio.founded);
 const paragraphs = studio.about.split(/\n\s*\n/).filter(Boolean);
 
 const values = [
@@ -19,7 +16,12 @@ const values = [
 ---
 
 <BaseLayout title="About Me" description={studio.description}>
-  <PageHeader tone="grape" kicker="About me" title={studio.heroTitle} lead={studio.tagline} />
+  <PageHeader tone="grape" kicker="About me" title={studio.heroTitle} lead={studio.tagline}>
+    <div class="mt-8 flex flex-wrap gap-4">
+      <a href={experience.cv} target="_blank" rel="noopener" class="btn btn-primary btn-lg"><Icon name="file" size={18} /> View my CV</a>
+      <a href="/contact/" class="btn btn-outline btn-lg">Hire me</a>
+    </div>
+  </PageHeader>
 
   <section class="container-x grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.3fr_1fr]">
     <div class="prose-site" data-reveal>
@@ -28,16 +30,47 @@ const values = [
     <div class="card h-fit p-7" data-reveal>
       <h2 class="text-lg">Quick facts</h2>
       <dl class="mt-4 divide-y divide-line text-sm">
-        <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Portfolio since</dt><dd class="font-semibold text-ink">{studio.founded}</dd></div>
+        <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Currently</dt><dd class="text-right font-semibold text-ink">{experience.jobs[0].company}</dd></div>
         <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Based in</dt><dd class="font-semibold text-ink">{studio.location}</dd></div>
-        <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Main engine</dt><dd class="font-semibold text-ink">Unity</dd></div>
+        <div class="flex justify-between gap-4 py-3"><dt class="text-muted">I build in</dt><dd class="text-right font-semibold text-ink">Unity, Three.js, PixiJS</dd></div>
         <div class="flex justify-between gap-4 py-3"><dt class="text-muted">Contact</dt><dd><a class="font-semibold text-brand hover:underline" href={`mailto:${studio.email}`}>{studio.email}</a></dd></div>
       </dl>
       <Socials class="mt-4" />
     </div>
   </section>
 
-  <section class="py-16 sm:py-20">
+  <section class="container-x pb-16 sm:pb-20">
+    <h2 class="section-title" data-reveal>Experience</h2>
+    <dl class="mt-8 grid gap-5 sm:grid-cols-3" data-stagger>
+      {
+        experience.numbers.map((n, i) => (
+          <div class:list={['flex items-center gap-4 rounded-[24px] border-4 border-ink p-5 shadow-[0_6px_0_var(--color-ink)] sm:flex-col sm:items-start sm:gap-1', ['bg-sun text-ink', 'bg-white text-ink', 'bg-brand text-white'][i % 3]]} data-reveal>
+            <dt class="order-2 font-extrabold">{n.label}</dt>
+            <dd class="font-display order-1 min-w-20 text-5xl">{n.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <ol class="mt-8 space-y-6">
+      {
+        [...experience.jobs, { ...experience.education, role: experience.education.degree, company: experience.education.school }].map((j) => (
+          <li class="card p-6 sm:p-8" data-reveal>
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+              <h3 class="text-xl sm:text-2xl">{j.role}</h3>
+              {j.dates && <span class="shrink-0 font-bold text-muted">{j.dates}</span>}
+            </div>
+            {j.company && <p class="mt-1 font-extrabold text-brand-dark">{j.company}</p>}
+            <ul class="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-body marker:text-brand">
+              {j.points.map((x) => <li>{x}</li>)}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+    <a href={experience.cv} target="_blank" rel="noopener" class="btn btn-outline btn-lg mt-8"><Icon name="file" size={18} /> Full CV (PDF)</a>
+  </section>
+
+  <section class="pb-4">
     <div class="container-x">
       <h2 class="section-title" data-reveal>How I work</h2>
       <ul class="mt-10 grid gap-6 md:grid-cols-3" data-stagger>
@@ -55,8 +88,6 @@ const values = [
       </ul>
     </div>
   </section>
-
-  <MissionBand stats={stats} prev="var(--color-mist)" />
 
   <section class="container-x py-16 sm:py-20">
     <h2 class="section-title" data-reveal>What I build with</h2>

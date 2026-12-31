@@ -1,0 +1,39 @@
+{
+  "cv": "/Wajahat-Saleem-CV.pdf",
+  "numbers": [
+    { "value": "23", "label": "Mobile releases on Google Play and the App Store" },
+    { "value": "80+", "label": "Unity games ported to the web" },
+    { "value": "7", "label": "Web platforms, from CrazyGames to TikTok" }
+  ],
+  "jobs": [
+    {
+      "role": "Software Engineer (Game Development)",
+      "company": "Finz Games",
+      "dates": "Jan 2026 – Present",
+      "points": [
+        "Developed and shipped 23 Unity fighting-game releases: 12 on Google Play and 11 on the App Store.",
+        "Ported 80+ mobile Unity games to WebGL for platforms including CrazyGames, YouTube Playables and TikTok Mini Games, with controls and layouts for desktop and phone browsers.",
+        "Rebuilt Unity games in HTML5 for near-instant loading. ASMR Color starts after a download of about 0.5 MB.",
+        "Integrated ads, in-app purchases and analytics, and built reusable Unity packages, including an editor toolkit used in 50+ projects."
+      ]
+    },
+    {
+      "role": "Freelance Game & App Developer",
+      "company": "",
+      "dates": "2024 – Present",
+      "points": ["Built mini-games and gameplay systems for clients, and Flutter apps with Firebase backends."]
+    },
+    {
+      "role": "Software Engineer (MERN & Next.js)",
+      "company": "Fuzion Dev",
+      "dates": "",
+      "points": ["Developed and maintained full-stack web applications with Next.js, Node and MongoDB."]
+    }
+  ],
+  "education": {
+    "degree": "BS Software Engineering",
+    "school": "COMSATS University Islamabad, Lahore Campus",
+    "dates": "Graduated Jan 2026",
+    "points": ["CGPA 3.55, Campus Silver Medal", "Final-year project: a 3D RPG adventure game with combat, boss fights and ability progression."]
+  }
+}

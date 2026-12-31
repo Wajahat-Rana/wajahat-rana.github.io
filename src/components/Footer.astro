@@ -1,5 +1,6 @@
 ---
 import studio from '../data/studio.json';
+import experience from '../data/experience.json';
 import Logo from './Logo.astro';
 import Socials from './Socials.astro';
 import Floaties from './Floaties.astro';
@@ -22,6 +23,7 @@ const cols = [
     title: 'About',
     links: [
       { href: '/about/', label: 'About me' },
+      { href: experience.cv, label: 'My CV (PDF)' },
       ...(hasNews ? [{ href: '/devlog/', label: 'News & devlog' }] : []),
       { href: '/press/', label: 'Press kit' },
     ],
