@@ -11,6 +11,8 @@ interface Props {
 const id = `badge-${Astro.props.tone ?? 'dark'}`;
 const face = badge.replace(/<\/?svg[^>]*>/g, '').replaceAll('badge', id);
 const { class: cls = '', tone = 'dark', size = 'md', compact = false } = Astro.props;
+// The menu bar on phones only has room for "Wajahat".
+const [first, rest] = studio.name.split(' ');
 const box = size === 'lg' ? 'size-16' : 'size-11';
 const text = size === 'lg' ? 'text-4xl' : 'text-[1.45rem]';
 ---
@@ -22,8 +24,8 @@ const text = size === 'lg' ? 'text-4xl' : 'text-[1.45rem]';
   {
     !compact && (
       <span class:list={['font-display leading-none whitespace-nowrap', text, tone === 'dark' ? 'text-ink' : 'text-white']}>
-        {studio.name}
-        <span class:list={['text-brand', tone === 'light' && '!text-sun', size === 'md' && 'hidden sm:inline']}> {studio.suffix}</span>
+        {size === 'md' && tone === 'dark' ? <><span class="hidden sm:inline">{first} </span>{rest}</> : studio.name}
+        <span class:list={['text-brand', tone === 'light' && '!text-sun', size === 'md' && tone === 'dark' && 'hidden sm:inline']}> {studio.suffix}</span>
       </span>
     )
   }

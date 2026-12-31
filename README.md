@@ -1,4 +1,4 @@
-# Wajahat Rana — game portfolio
+# Rana Wajahat Saleem — game portfolio
 
 **Live:** https://wajahat-rana.github.io
 
