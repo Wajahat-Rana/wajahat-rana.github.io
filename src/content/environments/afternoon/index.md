@@ -6,7 +6,7 @@ background: "#17100b"
 accent: "#f2b66d"
 order: 1
 cover: cover.jpg
-stills: [still-01.jpg, still-02.jpg, still-03.jpg, still-04.jpg]
+stills: [still-01.jpg, still-02.jpg, still-03.jpg, still-04.jpg, still-05.jpg, still-06.jpg]
 shots:
   - clip: blinds
     title: Sun after rain
