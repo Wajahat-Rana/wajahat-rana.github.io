@@ -44,25 +44,25 @@ const fanStyle = [
 
   <div class="container-x grid min-h-[min(88svh,820px)] items-center gap-10 pt-10 pb-36 lg:grid-cols-[1.05fr_1fr] lg:pt-6">
     <div class="relative z-10 text-center lg:text-left">
-      <span class="tag-sticker" data-reveal>🎮 Game developer for hire</span>
-      <h1 class="title-pop mt-6 text-[3.2rem] leading-[0.95] sm:text-7xl lg:text-6xl xl:text-[5.4rem]" data-reveal data-reveal-delay="0.1">
+      <span class="tag-sticker rise-in">🎮 Game developer for hire</span>
+      <h1 class="title-pop mt-6 text-[3.2rem] leading-[0.95] sm:text-7xl lg:text-6xl xl:text-[5.4rem] rise-in">
         {lead} <span class="text-sun">{pop}</span>
       </h1>
-      <p class="text-shadow-ink mx-auto mt-6 max-w-xl text-lg font-bold text-white sm:text-xl lg:mx-0" data-reveal data-reveal-delay="0.2">
+      <p class="text-shadow-ink mx-auto mt-6 max-w-xl text-lg font-bold text-white sm:text-xl lg:mx-0 rise-in">
         {studio.heroSubtitle}
       </p>
-      <div class="mt-9 flex flex-wrap justify-center gap-4 lg:justify-start" data-reveal data-reveal-delay="0.3">
+      <div class="mt-9 flex flex-wrap justify-center gap-4 lg:justify-start rise-in">
         <a href="#games" class="btn btn-primary btn-lg"><Icon name="play" size={18} /> See my games</a>
         {environments.length > 0 && <a href="/environments/" class="btn btn-outline btn-lg">3D environments</a>}
       </div>
-      <ul class="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start" data-reveal data-reveal-delay="0.4">
+      <ul class="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start rise-in">
         {games.length > 0 ? <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">⭐ {games.length} {games.length === 1 ? 'game' : 'games'}</li> : <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">🚀 Games coming soon</li>}
         {playable > 0 && <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">🕹️ {playable} play in browser</li>}
 {environments.length > 0 && <li class="font-display rounded-full border-[3px] border-ink bg-white px-4 py-1.5 text-lg text-ink shadow-[0_3px_0_var(--color-ink)]">🏙️ {environments.length} 3D {environments.length === 1 ? 'world' : 'worlds'}</li>}
       </ul>
     </div>
 
-    <div class="relative mx-auto h-[380px] w-full max-w-[520px] sm:h-[460px]" data-reveal data-reveal-delay="0.2">
+    <div class="relative mx-auto h-[380px] w-full max-w-[520px] sm:h-[460px] rise-in">
       {
         fan.map((x, i) => {
           const world = x.collection === 'environments' ? x : undefined;

@@ -64,7 +64,7 @@ const genres = [...new Set(games.flatMap((g) => g.data.genres))].sort();
     {
       games.map((g, i) => (
         <li class="game-item" data-reveal data-platforms={g.data.platforms.join(' ')} data-genres={g.data.genres.map((x) => x.toLowerCase()).join('|')}>
-          <GameCard game={g} eager={i < 3} />
+          <GameCard game={g} eager={!home && i < 2} />
         </li>
       ))
     }

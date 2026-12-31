@@ -26,7 +26,7 @@ const dark = tone === 'sun';
   {tone === 'sky' && <Clouds class="-z-10 opacity-55" />}
   <Floaties layout="header" class="-z-10" />
   <div class="container-x pt-14 pb-28 sm:pt-20 sm:pb-36">
-    <div class="max-w-2xl" data-reveal>
+    <div class="max-w-2xl rise-in">
       {kicker && <span class="tag-sticker">{kicker}</span>}
       <h1 class:list={['mt-5 text-5xl sm:text-7xl', dark ? 'text-ink' : 'title-pop']}>{title}</h1>
       {lead && <p class:list={['mt-5 text-lg font-bold sm:text-xl', dark ? 'text-ink/80' : 'text-shadow-ink text-white']}>{lead}</p>}

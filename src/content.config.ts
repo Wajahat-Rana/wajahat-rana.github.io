@@ -94,7 +94,7 @@ const environments = defineCollection({
     hidden: z.boolean().default(false),
     cover: z.string(), // 16:9, link previews
     stills: z.array(z.string()).refine((s) => s.length === 4 || s.length === 6, 'Use 4 or 6 stills'),
-    // Names of files in public/media/environments/<slug>/: <name>.mp4, <name>-sm.mp4 (phones), <name>.jpg
+    // Names of files in public/media/environments/<slug>/: <name>.mp4, <name>.webp, and for phones <name>-sm.mp4, <name>-sm.webp
     shots: z.array(z.object({ clip: z.string(), title: z.string(), caption: z.string() })).min(4).max(5),
     trailerLength: z.string(), // "1:11"
     facts: z.array(z.object({ label: z.string(), value: z.string() })),

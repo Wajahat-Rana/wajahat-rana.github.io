@@ -342,6 +342,14 @@
   view-transition-name: site-header;
 }
 
+/* Entrance for what is on screen first: CSS only and never transparent, so it shows before any script has loaded. */
+.rise-in {
+  animation: rise-in 0.8s var(--ease-spring) backwards;
+}
+@keyframes rise-in {
+  from { translate: 0 28px; }
+}
+
 /* Elements animated in by GSAP start hidden only when JS + motion are available */
 .js-motion [data-reveal] {
   opacity: 0;

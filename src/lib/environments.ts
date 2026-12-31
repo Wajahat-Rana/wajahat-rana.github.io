@@ -10,5 +10,5 @@ export async function getEnvironments(): Promise<Environment[]> {
 
 export const environmentUrl = (e: Environment) => `/environments/${e.id}/`;
 
-/** Base path of a clip in public/; add ".mp4", "-sm.mp4" or ".jpg". */
+/** Base path of a clip in public/; add ".mp4", "-sm.mp4", ".webp" or "-sm.webp". */
 export const mediaBase = (e: Environment, name: string) => `/media/environments/${e.id}/${name}`;

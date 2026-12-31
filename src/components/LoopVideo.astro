@@ -4,7 +4,7 @@
  * uses the small file on phones, and stays a still picture for people who prefer less motion.
  */
 interface Props {
-  /** Path without extension: <base>.mp4, <base>-sm.mp4 and <base>.jpg must exist. */
+  /** Path without extension: <base>.mp4, <base>.webp and the phone versions <base>-sm.mp4, <base>-sm.webp must exist. */
   base: string;
   label: string;
   class?: string;
@@ -14,7 +14,10 @@ const { base, label, class: cls = '', eager = false } = Astro.props;
 ---
 
 <div class:list={['relative overflow-hidden', cls]}>
-  <img src={`${base}.jpg`} alt={label} class="absolute inset-0 h-full w-full object-cover" loading={eager ? 'eager' : 'lazy'} />
+  <picture>
+    <source media="(max-width: 767px)" srcset={`${base}-sm.webp`} />
+    <img src={`${base}.webp`} alt={label} class="absolute inset-0 h-full w-full object-cover" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+  </picture>
   <video class="loop-video absolute inset-0 h-full w-full object-cover" data-base={base} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 </div>
 
