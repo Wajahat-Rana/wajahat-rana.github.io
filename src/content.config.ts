@@ -77,4 +77,28 @@ const devlog = defineCollection({
   }),
 });
 
-export const collections = { games, devlog };
+/** 3D environments, shown as film: a trailer, looping shots and stills. See docs/ENVIRONMENTS.md. */
+const environments = defineCollection({
+  loader: glob({
+    pattern: '*/index.md',
+    base: './src/content/environments',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: z.object({
+    title: z.string(),
+    tagline: z.string(),
+    lettering: z.enum(['script', 'capitals']), // how the title is set, matching the film
+    background: z.string(), // dark page colour, taken from the scene
+    accent: z.string(),
+    order: z.number().default(100),
+    hidden: z.boolean().default(false),
+    cover: z.string(), // 16:9, link previews
+    stills: z.array(z.string()).refine((s) => s.length === 4 || s.length === 6, 'Use 4 or 6 stills'),
+    // Names of files in public/media/environments/<slug>/: <name>.mp4, <name>-sm.mp4 (phones), <name>.jpg
+    shots: z.array(z.object({ clip: z.string(), title: z.string(), caption: z.string() })).min(4).max(5),
+    trailerLength: z.string(), // "1:11"
+    facts: z.array(z.object({ label: z.string(), value: z.string() })),
+  }),
+});
+
+export const collections = { games, devlog, environments };

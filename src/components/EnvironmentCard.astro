@@ -1,0 +1,43 @@
+---
+/** Wide cinema card: the environment's opening shot, playing, with its film title. */
+import LoopVideo from './LoopVideo.astro';
+import EnvironmentTitle from './EnvironmentTitle.astro';
+import Icon from './Icon.astro';
+import { environmentUrl, mediaBase, type Environment } from '../lib/environments';
+
+interface Props {
+  environment: Environment;
+}
+const { environment: e } = Astro.props;
+---
+
+<a href={environmentUrl(e)} class="env-card group relative block overflow-hidden rounded-[28px] border-[5px] border-white">
+  <LoopVideo base={mediaBase(e, 'hero')} label="" class="aspect-[4/3] sm:aspect-video" />
+  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+  <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7">
+    <div class="min-w-0">
+      <EnvironmentTitle title={e.data.title} lettering={e.data.lettering} size="card" as="h3" />
+      <p class="mt-2 font-semibold text-white/85">{e.data.tagline}</p>
+    </div>
+    <span class="play grid size-14 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-sun text-ink shadow-[0_4px_0_var(--color-ink)]">
+      <Icon name="play" size={20} />
+    </span>
+  </div>
+</a>
+
+<style>
+  .env-card {
+    box-shadow: 0 24px 50px -20px #000;
+    transition: translate 0.45s var(--ease-spring);
+  }
+  .env-card:hover,
+  .env-card:focus-visible {
+    translate: 0 -8px;
+  }
+  .play {
+    transition: scale 0.4s var(--ease-spring);
+  }
+  .env-card:hover .play {
+    scale: 1.15;
+  }
+</style>

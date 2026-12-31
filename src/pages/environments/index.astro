@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import EnvironmentCard from '../../components/EnvironmentCard.astro';
+import { getEnvironments } from '../../lib/environments';
+
+const environments = await getEnvironments();
+---
+
+<BaseLayout title="3D Environments" description="Real-time 3D environments by Wajahat Rana, shown as short films, cinematic shots and stills.">
+  <PageHeader
+    kicker="Now showing"
+    title="3D Environments"
+    lead="Places I built for their mood instead of a high score. Each one has a short film, a set of shots and a look at how it was made."
+    tone="grape"
+  />
+  <section class="container-x py-14 sm:py-16">
+    <ul class="grid gap-8 lg:grid-cols-2" data-stagger>
+      {
+        environments.map((e) => (
+          <li data-reveal>
+            <EnvironmentCard environment={e} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

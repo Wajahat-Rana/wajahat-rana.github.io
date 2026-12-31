@@ -1,0 +1,113 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import Wave from '../../components/Wave.astro';
+import Gallery from '../../components/Gallery.astro';
+import LoopVideo from '../../components/LoopVideo.astro';
+import FilmPlayer from '../../components/FilmPlayer.astro';
+import EnvironmentTitle from '../../components/EnvironmentTitle.astro';
+import EnvironmentCard from '../../components/EnvironmentCard.astro';
+import { getEnvironments, mediaBase, type Environment } from '../../lib/environments';
+import { requireImage } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const all = await getEnvironments();
+  return all.map((environment) => ({ params: { slug: environment.id }, props: { environment, all } }));
+}
+
+interface Props {
+  environment: Environment;
+  all: Environment[];
+}
+const { environment: e, all } = Astro.props;
+const d = e.data;
+const { Content } = await render(e);
+const cover = requireImage(e.filePath, d.cover);
+const stills = d.stills.map((s) => requireImage(e.filePath, s));
+const others = all.filter((x) => x.id !== e.id);
+---
+
+<BaseLayout title={`${d.title}, a 3D environment`} description={d.tagline} image={cover}>
+  <div style={`background:${d.background}`}>
+    <!-- ============ OPENING SHOT ============ -->
+    <section class="relative isolate -mt-[84px] flex min-h-[78svh] items-end overflow-hidden lg:min-h-[92svh]">
+      <LoopVideo base={mediaBase(e, 'hero')} label={`${d.title}: opening shot`} class="!absolute inset-0 -z-10" eager />
+      <div class="absolute inset-0 -z-10" style={`background:linear-gradient(to top, ${d.background} 0%, ${d.background}99 22%, transparent 60%)`}></div>
+      <div class="container-x pt-40 pb-14 sm:pb-20">
+        <a href="/environments/" class="font-display inline-flex items-center gap-2 rounded-full bg-black/35 px-4 py-2 tracking-wide text-white uppercase backdrop-blur transition hover:bg-black/55">
+          <Icon name="arrow-left" size={16} /> All environments
+        </a>
+        <div class="mt-6">
+          <EnvironmentTitle title={d.title} lettering={d.lettering} size="hero" as="h1" />
+        </div>
+        <p class="text-shadow-ink mt-5 max-w-xl text-lg font-bold text-white sm:text-xl">{d.tagline}</p>
+      </div>
+    </section>
+
+    <!-- ============ FILM ============ -->
+    <section class="container-x pb-20 sm:pb-28">
+      <FilmPlayer src={mediaBase(e, 'trailer.mp4')} poster={mediaBase(e, 'trailer.jpg')} title={`${d.title} film`} length={d.trailerLength} />
+    </section>
+
+    <!-- ============ SHOTS ============ -->
+    <section class="container-x pb-36 sm:pb-44">
+      <h2 class="section-title !text-white" data-reveal>A closer look</h2>
+      <ul class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2">
+        {
+          d.shots.map((s, i) => (
+            <li class:list={[(i === 0 || (i === d.shots.length - 1 && i % 2 === 1)) && 'sm:col-span-2']} data-reveal>
+              <LoopVideo base={mediaBase(e, s.clip)} label={s.title} class="aspect-video rounded-[20px]" />
+              <h3 class="mt-4 text-2xl" style={`color:${d.accent}`}>{s.title}</h3>
+              <p class="mt-1 max-w-xl font-semibold text-white/75">{s.caption}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <!-- ============ MAKING OF ============ -->
+  <section class="relative pt-28 pb-14 sm:pt-32">
+    <Wave fill={d.background} position="top" />
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_340px]">
+      <article class="prose-site min-w-0" data-reveal>
+        <Content />
+      </article>
+      <aside class="card self-start p-6" data-reveal>
+        <h2 class="text-2xl">The details</h2>
+        <dl class="mt-4 divide-y divide-line text-sm">
+          {
+            d.facts.map((f) => (
+              <div class="flex justify-between gap-4 py-3">
+                <dt class="text-muted">{f.label}</dt>
+                <dd class="text-right font-semibold text-ink">{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ STILLS ============ -->
+  <section class="container-x py-10">
+    <h2 class="section-title mb-6" data-reveal>Stills</h2>
+    <Gallery images={stills} title={d.title} orientation="landscape" />
+  </section>
+
+  {
+    others.length > 0 && (
+      <section class="container-x pt-10 pb-20">
+        <h2 class="section-title" data-reveal>Next film</h2>
+        <ul class="mt-8 grid gap-8 lg:grid-cols-2">
+          {others.map((o) => (
+            <li class="lg:first:last:col-span-2" data-reveal>
+              <EnvironmentCard environment={o} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>

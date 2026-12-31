@@ -23,6 +23,7 @@ Manage it with `astro dev stop`, `astro dev status` and `astro dev logs`.
 - Game art follows `docs/ASSET_STANDARD.md` (fixed shapes and counts), which the build checks through `src/lib/asset-standard.ts`. Layouts rely on those shapes: change both together.
 - `src/content/games/` and `public/builds/` are written only by `scripts/publish/`. It imports `src/lib/asset-standard.ts`, `game-fields.ts` and `site.ts` with Node's type stripping, so those files must stay erasable TypeScript (no enums, namespaces or parameter properties) with no Astro runtime imports.
 - The content schema is in `src/content.config.ts`; the game fields `scripts/publish/` writes must match it.
+- 3D environments (`src/content/environments/`, `public/media/environments/`) are shown as film, not playable builds: see `docs/ENVIRONMENTS.md`.
 - GitHub limits: 100 MB per file, about 1 GB for the published site (publish warns at 80%), 2 GB per release asset. Unity WebGL builds need Decompression Fallback, because Pages can't send `Content-Encoding` for `.br`/`.gz` files.
 - The owner approved the current playful look (bright colours, Lilita One + Nunito, chunky 3D buttons, wavy section edges, the mascot). Don't change the design unless asked.
 - Tailwind v4 `translate-*` / `scale-*` utilities use the CSS `translate` / `scale` properties, not `transform`. Scripts that toggle position must set `el.style.translate`, not `el.style.transform`.

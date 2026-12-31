@@ -1,0 +1,39 @@
+---
+/** A film hosted on this site. Nothing downloads until play is pressed. */
+import Icon from './Icon.astro';
+
+interface Props {
+  src: string;
+  poster: string;
+  title: string;
+  length: string;
+}
+const { src, poster, title, length } = Astro.props;
+---
+
+<div class="film relative aspect-video overflow-hidden rounded-[24px] bg-black shadow-[0_40px_90px_-30px_#000]">
+  <video class="h-full w-full" src={src} poster={poster} preload="none" playsinline controls aria-label={title}></video>
+  <button type="button" class="film-start group absolute inset-0 hidden place-items-center bg-black/25" aria-label={`Play ${title}, ${length}`}>
+    <span class="flex flex-col items-center gap-4">
+      <span class="grid size-20 place-items-center rounded-full border-[3px] border-ink bg-sun text-ink shadow-[0_5px_0_var(--color-ink)] transition-transform duration-300 group-hover:scale-110 sm:size-24">
+        <Icon name="play" size={32} />
+      </span>
+      <span class="font-display text-shadow-ink text-lg tracking-wide text-white uppercase">Watch the film · {length}</span>
+    </span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.film').forEach((f) => {
+    const video = f.querySelector('video')!;
+    const start = f.querySelector<HTMLButtonElement>('.film-start')!;
+    video.controls = false;
+    start.classList.replace('hidden', 'grid');
+    start.addEventListener('click', () => {
+      start.classList.replace('grid', 'hidden');
+      video.controls = true;
+      video.focus();
+      video.play().catch(() => {});
+    });
+  });
+</script>

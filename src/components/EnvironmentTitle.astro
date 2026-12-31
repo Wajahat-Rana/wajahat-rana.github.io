@@ -1,0 +1,43 @@
+---
+/** An environment's name, lettered the way its film letters it. */
+interface Props {
+  title: string;
+  lettering: 'script' | 'capitals';
+  size: 'card' | 'hero';
+  as?: 'h1' | 'h2' | 'h3';
+}
+const { title, lettering, size, as: Tag = 'h2' } = Astro.props;
+---
+
+<Tag class:list={['env-title', lettering, `at-${size}`]}>{title}</Tag>
+
+<style>
+  @font-face {
+    font-family: 'Cormorant Garamond Film';
+    src: url('../assets/fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2');
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+  }
+  .env-title {
+    color: #f8f1e0;
+    line-height: 1;
+    text-shadow: 0 2px 18px rgb(0 0 0 / 0.55);
+  }
+  .script {
+    font-family: 'Cormorant Garamond Film', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .capitals {
+    font-family: Georgia, 'Times New Roman', serif;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    margin-right: -0.22em;
+  }
+  .script.at-card { font-size: clamp(2.8rem, 6vw, 4.2rem); }
+  .capitals.at-card { font-size: clamp(1.6rem, 4vw, 2.6rem); }
+  .script.at-hero { font-size: clamp(4.5rem, 13vw, 10rem); }
+  .capitals.at-hero { font-size: clamp(2.1rem, 8.2vw, 6.6rem); }
+</style>

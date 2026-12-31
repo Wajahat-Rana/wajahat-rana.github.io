@@ -1,0 +1,53 @@
+---
+/**
+ * Silent looping clip. Downloads only when it comes near the screen, pauses when it leaves,
+ * uses the small file on phones, and stays a still picture for people who prefer less motion.
+ */
+interface Props {
+  /** Path without extension: <base>.mp4, <base>-sm.mp4 and <base>.jpg must exist. */
+  base: string;
+  label: string;
+  class?: string;
+  eager?: boolean;
+}
+const { base, label, class: cls = '', eager = false } = Astro.props;
+---
+
+<div class:list={['relative overflow-hidden', cls]}>
+  <img src={`${base}.jpg`} alt={label} class="absolute inset-0 h-full w-full object-cover" loading={eager ? 'eager' : 'lazy'} />
+  <video class="loop-video absolute inset-0 h-full w-full object-cover" data-base={base} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+</div>
+
+<style>
+  .loop-video {
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  .loop-video:global([data-on]) {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !saveData) {
+    const small = matchMedia('(max-width: 767px)').matches;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) {
+            if (!v.src) {
+              v.muted = true;
+              v.addEventListener('playing', () => (v.dataset.on = ''), { once: true });
+              v.src = `${v.dataset.base}${small ? '-sm' : ''}.mp4`;
+            }
+            v.play().catch(() => {}); // autoplay refused: the still stays
+          } else v.pause();
+        }
+      },
+      { rootMargin: '150px 0px' },
+    );
+    document.querySelectorAll('.loop-video').forEach((v) => io.observe(v));
+  }
+</script>

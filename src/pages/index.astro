@@ -10,14 +10,19 @@ import Icon from '../components/Icon.astro';
 import studio from '../data/studio.json';
 import { getGames, getPosts, studioStats } from '../lib/games';
 import Wave from '../components/Wave.astro';
+import EnvironmentCard from '../components/EnvironmentCard.astro';
+import { getEnvironments } from '../lib/environments';
 
 const games = await getGames();
+const environments = await getEnvironments();
 const posts = (await getPosts()).slice(0, 3);
 
 const stats = studioStats(games, studio.founded);
 
 // The mission band's top wave blends into whichever section sits above it.
-const beforeMission = posts.length ? 'var(--color-cloud)' : 'var(--color-mist)';
+const cinema = '#10130f';
+const afterGames = environments.length ? cinema : 'var(--color-mist)';
+const beforeMission = posts.length ? 'var(--color-cloud)' : afterGames;
 ---
 
 <BaseLayout>
@@ -46,11 +51,36 @@ const beforeMission = posts.length ? 'var(--color-cloud)' : 'var(--color-mist)';
     </div>
   </section>
 
+  <!-- ============ ENVIRONMENTS ============ -->
+  {
+    environments.length > 0 && (
+      <section id="environments" class="relative scroll-mt-24 pt-36 pb-16 sm:pt-44 sm:pb-20" style={`background:${cinema}`}>
+        <Wave fill="var(--color-mist)" position="top" />
+        <div class="container-x">
+          <div class="mb-10 max-w-2xl" data-reveal>
+            <span class="tag-sticker">Now showing</span>
+            <h2 class="section-title mt-5 !text-white">3D Environments</h2>
+            <p class="mt-4 text-lg font-semibold text-white/75">
+              Places I built for their mood instead of a high score. Watch the films and take a closer look.
+            </p>
+          </div>
+          <ul class="grid gap-8 lg:grid-cols-2" data-stagger>
+            {environments.map((e) => (
+              <li data-reveal>
+                <EnvironmentCard environment={e} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
   <!-- ============ NEWS ============ -->
   {
     posts.length > 0 && (
       <section class="relative bg-cloud pt-32 pb-8">
-        <Wave fill="var(--color-mist)" position="top" />
+        <Wave fill={afterGames} position="top" />
         <div class="container-x">
           <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div class="max-w-xl" data-reveal>
