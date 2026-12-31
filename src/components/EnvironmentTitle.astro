@@ -3,8 +3,8 @@
 interface Props {
   title: string;
   lettering: 'script' | 'capitals';
-  size: 'card' | 'hero';
-  as?: 'h1' | 'h2' | 'h3';
+  size: 'mini' | 'card' | 'hero';
+  as?: 'h1' | 'h2' | 'h3' | 'span';
 }
 const { title, lettering, size, as: Tag = 'h2' } = Astro.props;
 ---
@@ -36,6 +36,8 @@ const { title, lettering, size, as: Tag = 'h2' } = Astro.props;
     letter-spacing: 0.22em;
     margin-right: -0.22em;
   }
+  .script.at-mini { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+  .capitals.at-mini { font-size: clamp(0.7rem, 2.7vw, 0.95rem); letter-spacing: 0.16em; margin-right: -0.16em; padding-top: 0.5em; }
   .script.at-card { font-size: clamp(2.8rem, 6vw, 4.2rem); }
   .capitals.at-card { font-size: clamp(1.6rem, 4vw, 2.6rem); }
   .script.at-hero { font-size: clamp(4.5rem, 13vw, 10rem); }

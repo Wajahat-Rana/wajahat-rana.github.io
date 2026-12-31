@@ -2,11 +2,14 @@
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import Socials from './Socials.astro';
+import { getPosts } from '../lib/games';
+
+const hasNews = (await getPosts()).length > 0;
 
 const links = [
   { href: '/games/', label: 'Games' },
   { href: '/environments/', label: 'Environments' },
-  { href: '/devlog/', label: 'News' },
+  ...(hasNews ? [{ href: '/devlog/', label: 'News' }] : []),
   { href: '/about/', label: 'About' },
   { href: '/press/', label: 'Press' },
   { href: '/contact/', label: 'Contact' },
@@ -42,8 +45,8 @@ const isActive = (href: string) => path.startsWith(href);
 
     <div class="flex items-center gap-2">
       <Socials class="hidden xl:flex" />
-      <a href="/games/" class="btn btn-primary btn-sm">
-        <Icon name="gamepad" size={18} /> Play
+      <a href="/contact/" class="btn btn-primary btn-sm">
+        <Icon name="mail" size={18} class="max-[400px]:hidden" /> Hire me
       </a>
       <button
         id="menu-toggle"

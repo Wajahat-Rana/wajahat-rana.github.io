@@ -23,13 +23,16 @@ const hiddenGames = {
   },
 };
 
+/** The News page stays out of the sitemap (and the menus) until there is a post. */
+const hasNews = (await readdir(new URL('./src/content/devlog/', import.meta.url), { recursive: true })).some((f) => /\.mdx?$/.test(f));
+
 // A fully static site, deployed to GitHub Pages by .github/workflows/deploy.yml.
 // Pages serves each page as <path>/index.html, so internal links end in "/":
 // 'always' makes the dev server refuse a link without one, instead of a redirect on the live site.
 export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'always',
-  integrations: [sitemap(), hiddenGames],
+  integrations: [sitemap({ filter: (page) => hasNews || !page.endsWith('/devlog/') }), hiddenGames],
   vite: {
     plugins: [tailwindcss()],
   },

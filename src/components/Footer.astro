@@ -3,11 +3,14 @@ import studio from '../data/studio.json';
 import Logo from './Logo.astro';
 import Socials from './Socials.astro';
 import Floaties from './Floaties.astro';
+import { getPosts } from '../lib/games';
+
+const hasNews = (await getPosts()).length > 0;
 
 const year = new Date().getFullYear();
 const cols = [
   {
-    title: 'Play',
+    title: 'My work',
     links: [
       { href: '/games/', label: 'All games' },
       { href: '/games/?platform=web', label: 'Play in browser' },
@@ -19,7 +22,7 @@ const cols = [
     title: 'About',
     links: [
       { href: '/about/', label: 'About me' },
-      { href: '/devlog/', label: 'News & devlog' },
+      ...(hasNews ? [{ href: '/devlog/', label: 'News & devlog' }] : []),
       { href: '/press/', label: 'Press kit' },
     ],
   },
@@ -28,7 +31,7 @@ const cols = [
     links: [
       { href: '/contact/', label: 'Contact' },
       { href: `mailto:${studio.email}`, label: studio.email },
-      { href: '/rss.xml', label: 'RSS feed' },
+      ...(hasNews ? [{ href: '/rss.xml', label: 'RSS feed' }] : []),
     ],
   },
 ];

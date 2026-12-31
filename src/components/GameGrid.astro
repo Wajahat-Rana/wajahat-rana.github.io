@@ -7,8 +7,10 @@ interface Props {
   games: Game[];
   filters?: boolean;
   surprise?: boolean;
+  /** On the home page phones skip the filter row; the full list keeps it. */
+  home?: boolean;
 }
-const { games, filters = false, surprise = false } = Astro.props;
+const { games, filters = false, surprise = false, home = false } = Astro.props;
 
 const platforms = [...new Set(games.flatMap((g) => g.data.platforms))];
 const genres = [...new Set(games.flatMap((g) => g.data.genres))].sort();
@@ -18,7 +20,7 @@ const genres = [...new Set(games.flatMap((g) => g.data.genres))].sort();
 <div class="game-grid-root">
   {
     (filters || surprise) && (
-      <div class="mb-12 flex flex-col gap-5 md:flex-row md:items-center md:justify-between" data-reveal>
+      <div class:list={['mb-12 flex flex-col gap-5 md:flex-row md:items-center md:justify-between', home && 'max-[519px]:hidden']} data-reveal>
         {filters && (
           <div class="pill-toggle" role="group" aria-label="Filter by platform">
             <button type="button" data-filter-platform="" aria-pressed="true">
@@ -58,7 +60,7 @@ const genres = [...new Set(games.flatMap((g) => g.data.genres))].sort();
     )
   }
 
-  <ul class="grid grid-cols-1 gap-8 min-[520px]:grid-cols-2 lg:grid-cols-3" data-stagger>
+  <ul class="two-up grid grid-cols-2 gap-x-3 gap-y-5 min-[520px]:gap-8 lg:grid-cols-3" data-stagger>
     {
       games.map((g, i) => (
         <li class="game-item" data-reveal data-platforms={g.data.platforms.join(' ')} data-genres={g.data.genres.map((x) => x.toLowerCase()).join('|')}>
